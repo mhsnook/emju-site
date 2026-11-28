@@ -12,7 +12,7 @@ export function Header() {
 				<Link
 					to="/"
 					aria-label="EMJU home"
-					className="font-display text-base-content text-2xl tracking-tight"
+					className="font-display text-base-content text-2xl tracking-tight whitespace-nowrap"
 				>
 					{company.name}
 					<span className="text-primary">.</span>
@@ -34,7 +34,7 @@ export function Header() {
 					<Link
 						to="/demos"
 						data-testid="header-demos-link"
-						className="rounded-field text-base-content/70 hover:bg-base-200 hover:text-base-content [&.active]:text-base-content [&.active]:decoration-primary px-3 py-2 text-sm transition-colors [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-6"
+						className="rounded-field text-base-content/70 hover:bg-base-200 hover:text-base-content [&.active]:text-base-content [&.active]:decoration-primary px-2 py-2 text-sm transition-colors max-[379px]:hidden sm:px-3 [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-6"
 					>
 						Demos
 					</Link>
