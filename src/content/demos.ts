@@ -36,6 +36,7 @@ export const demosPage = {
 	sentenceStart: 'Lately we’ve been making ',
 	prompt: 'Pick one to open its demo.',
 	illustration: 'An illustration',
+	vignette: 'A scripted replay',
 	narrow: 'The live demo needs a wider screen. This is an illustration of it.',
 	loading: 'Starting',
 	needsRealApp: 'That part needs the real app.',

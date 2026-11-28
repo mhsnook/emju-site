@@ -1,0 +1,77 @@
+/* Upstream: mhsnook/sunlo src/styles/theme.css @ 7090fcbc0e32fbe0dc8cff922132cbce63059874 */
+/* Upstream: mhsnook/sunlo src/styles/globals.css @ 7090fcbc0e32fbe0dc8cff922132cbce63059874 */
+
+/*
+ * Sunlo's tokens, renamed with an `sl-` prefix so they sit beside this site's daisyUI theme
+ * without taking over `primary`, `neutral` or `rounded-lg`. A copied class `bg-primary-700`
+ * becomes `bg-sl-primary-700`. Each value uses light-dark(), so the vignette follows the
+ * visitor's colour scheme the way Sunlo's own flip does.
+ */
+@theme inline {
+	--color-sl-paper: light-dark(var(--color-white), var(--color-slate-800));
+	--color-sl-card: light-dark(var(--color-white), var(--color-slate-800));
+	--color-sl-background: light-dark(var(--color-slate-100), var(--color-slate-900));
+	--color-sl-foreground: light-dark(var(--color-slate-800), var(--color-slate-200));
+	--color-sl-muted-foreground: var(--color-slate-500);
+	--color-sl-neutral-50: light-dark(var(--color-slate-50), var(--color-slate-950));
+	--color-sl-neutral-100: light-dark(var(--color-slate-100), var(--color-slate-900));
+	--color-sl-neutral-200: light-dark(var(--color-slate-200), var(--color-slate-800));
+	--color-sl-neutral-500: var(--color-slate-500);
+	--color-sl-neutral-600: light-dark(var(--color-slate-600), var(--color-slate-400));
+	--color-sl-neutral-700: light-dark(var(--color-slate-700), var(--color-slate-300));
+	--color-sl-neutral-800: light-dark(var(--color-slate-800), var(--color-slate-200));
+	--color-sl-neutral-900: light-dark(var(--color-slate-900), var(--color-slate-100));
+	--color-sl-border: oklch(
+		from light-dark(var(--color-purple-200), var(--color-purple-800)) l c var(--hue, h)
+	);
+
+	--color-sl-primary: oklch(
+		from light-dark(var(--color-purple-600), var(--color-purple-400)) l c var(--hue, h)
+	);
+	--color-sl-primary-foresoft: oklch(
+		from light-dark(var(--color-purple-700), var(--color-purple-300)) l c var(--hue, h)
+	);
+	--color-sl-primary-50: oklch(
+		from light-dark(var(--color-purple-50), var(--color-purple-950)) l c var(--hue, h)
+	);
+	--color-sl-primary-100: oklch(
+		from light-dark(var(--color-purple-100), var(--color-purple-900)) l c var(--hue, h)
+	);
+	--color-sl-primary-200: oklch(
+		from light-dark(var(--color-purple-200), var(--color-purple-800)) l c var(--hue, h)
+	);
+	--color-sl-primary-300: oklch(
+		from light-dark(var(--color-purple-300), var(--color-purple-700)) l c var(--hue, h)
+	);
+	--color-sl-primary-700: oklch(
+		from light-dark(var(--color-purple-700), var(--color-purple-300)) l c var(--hue, h)
+	);
+	--color-sl-primary-800: oklch(
+		from light-dark(var(--color-purple-800), var(--color-purple-200)) l c var(--hue, h)
+	);
+	--color-sl-primary-950: oklch(
+		from light-dark(var(--color-purple-950), var(--color-purple-50)) l c var(--hue, h)
+	);
+
+	--radius-sl: 0.3rem;
+	--animate-sl-score-coin: sl-score-coin 0.65s ease-out forwards;
+
+	@keyframes sl-score-coin {
+		0% {
+			opacity: 1;
+			transform: translateX(-50%) translateY(0) scale(0.35);
+		}
+		25% {
+			opacity: 1;
+			transform: translateX(-50%) translateY(-18px) scale(1.15);
+		}
+		60% {
+			opacity: 1;
+			transform: translateX(-50%) translateY(-30px) scale(1);
+		}
+		100% {
+			opacity: 0;
+			transform: translateX(-50%) translateY(-48px) scale(0.8);
+		}
+	}
+}

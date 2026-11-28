@@ -6,6 +6,7 @@ import { demos } from '../../../demos/index.ts'
 import { Illustration } from './illustrations'
 import { LiveDemo } from './live-demo'
 import { markColour } from './marks'
+import { Vignette, vignetteFor } from './vignettes'
 
 type Props = {
 	copy: DemoCopy[]
@@ -46,6 +47,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 		setHeard((h) => ({ ...(h?.id === id ? h : {}), id, ...news }))
 
 	const running = demo && wide
+	const staged = !running && !!vignetteFor(current.id, views.indexOf(shown) + 1)
 	// A live app's window fills the screen below the sticky header; the app takes the height left.
 	const tall = !!demo && wide !== false
 	return (
@@ -111,6 +113,8 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						</span>
 					) : running ? (
 						current.status
+					) : staged ? (
+						demosPage.vignette
 					) : (
 						demosPage.illustration
 					)}
@@ -141,7 +145,15 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 								{demosPage.narrow}
 							</p>
 						)}
-						<Illustration id={current.id} />
+						{staged ? (
+							<Vignette
+								key={`${current.id}:${views.indexOf(shown)}`}
+								id={current.id}
+								view={views.indexOf(shown) + 1}
+							/>
+						) : (
+							<Illustration id={current.id} />
+						)}
 					</>
 				)}
 			</div>

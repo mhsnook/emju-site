@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest'
+
+import { play, ScriptFailed, selector } from './script'
+
+function stage(html: string) {
+	const root = document.createElement('div')
+	root.innerHTML = html
+	document.body.appendChild(root)
+	return root
+}
+
+describe('selector', () => {
+	it('reads a test id, and a key after a space', () => {
+		expect(selector('demo-view')).toBe('[data-testid="demo-view"]')
+		expect(selector('demo-view 2')).toBe('[data-testid="demo-view"][data-key="2"]')
+	})
+})
+
+describe('play', () => {
+	it('clicks the target, pointing at it first', async () => {
+		const root = stage('<button data-testid="go" data-key="a">Go</button>')
+		const clicked = vi.fn()
+		root.querySelector('button')!.addEventListener('click', clicked)
+		const point = vi.fn()
+		await play(root, [{ click: 'go a' }], { signal: new AbortController().signal, point })
+		expect(point).toHaveBeenCalledWith(root.querySelector('button'))
+		expect(clicked).toHaveBeenCalledOnce()
+	})
+
+	it('waits for something to appear', async () => {
+		const root = stage('')
+		setTimeout(() => root.insertAdjacentHTML('beforeend', '<p data-testid="late">hi</p>'), 80)
+		await play(root, [{ see: 'late' }, { seeText: 'hi' }], {
+			signal: new AbortController().signal,
+		})
+	})
+
+	it('fails when something never appears', async () => {
+		const root = stage('')
+		await expect(
+			play(root, [{ see: 'never' }], { signal: new AbortController().signal, timeout: 100 })
+		).rejects.toBeInstanceOf(ScriptFailed)
+	})
+
+	it('types a character at a time, firing input events', async () => {
+		const root = stage('<input data-testid="field" />')
+		const seen: string[] = []
+		root.querySelector('input')!.addEventListener('input', (e) => {
+			seen.push((e.target as HTMLInputElement).value)
+		})
+		await play(root, [{ typeInto: 'field', text: 'hey' }], {
+			signal: new AbortController().signal,
+			typing: 1,
+		})
+		expect(seen).toEqual(['h', 'he', 'hey'])
+	})
+
+	it('stops when aborted', async () => {
+		const root = stage('<button data-testid="go">Go</button>')
+		const clicked = vi.fn()
+		root.querySelector('button')!.addEventListener('click', clicked)
+		const abort = new AbortController()
+		const run = play(root, [{ wait: 50 }, { click: 'go' }], { signal: abort.signal })
+		abort.abort()
+		await expect(run).rejects.toBeDefined()
+		expect(clicked).not.toHaveBeenCalled()
+	})
+
+	it('waits until the stage is ready before each step', async () => {
+		const root = stage('<button data-testid="go">Go</button>')
+		const clicked = vi.fn()
+		root.querySelector('button')!.addEventListener('click', clicked)
+		let open!: () => void
+		const gate = new Promise<void>((r) => (open = r))
+		const run = play(root, [{ click: 'go' }], {
+			signal: new AbortController().signal,
+			ready: () => gate,
+		})
+		await new Promise((r) => setTimeout(r, 30))
+		expect(clicked).not.toHaveBeenCalled()
+		open()
+		await run
+		expect(clicked).toHaveBeenCalledOnce()
+	})
+})

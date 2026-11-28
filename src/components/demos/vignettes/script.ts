@@ -1,0 +1,95 @@
+/**
+ * A vignette's script: the steps a scene would take, as data. The verbs and targets are
+ * Scenetest's (`click demo-view 2` is `{ click: 'demo-view 2' }`), so a script can move to a
+ * real scene player later. A target is a `data-testid`, optionally followed by a `data-key`.
+ */
+export type Step =
+	| { see: string }
+	| { seeText: string }
+	| { click: string }
+	| { typeInto: string; text: string }
+	| { wait: number }
+
+export type Script = Step[]
+
+export type PlayOptions = {
+	signal: AbortSignal
+	/** Resolves when the vignette may go on: it is on screen and the tab is visible. */
+	ready?: () => Promise<void>
+	/** Called before a click lands, with the element, so the stage can move a pointer to it. */
+	point?: (el: HTMLElement) => Promise<void> | void
+	/** Milliseconds between typed characters. */
+	typing?: number
+	/** How long `see` and `seeText` wait before the script fails. */
+	timeout?: number
+}
+
+export class ScriptFailed extends Error {}
+
+export function selector(target: string) {
+	const [testid, key] = target.split(' ')
+	return `[data-testid="${testid}"]${key ? `[data-key="${key}"]` : ''}`
+}
+
+const sleep = (ms: number, signal: AbortSignal) =>
+	new Promise<void>((resolve, reject) => {
+		if (signal.aborted) return reject(signal.reason)
+		const id = setTimeout(resolve, ms)
+		signal.addEventListener(
+			'abort',
+			() => {
+				clearTimeout(id)
+				reject(signal.reason)
+			},
+			{ once: true }
+		)
+	})
+
+async function waitFor<T>(
+	find: () => T | null | undefined,
+	what: string,
+	{ signal, timeout = 3000 }: PlayOptions
+): Promise<T> {
+	const until = Date.now() + timeout
+	for (;;) {
+		const found = find()
+		if (found) return found
+		if (Date.now() > until) throw new ScriptFailed(`Did not see ${what}`)
+		await sleep(50, signal)
+	}
+}
+
+const element = (root: HTMLElement, target: string, options: PlayOptions) =>
+	waitFor(() => root.querySelector<HTMLElement>(selector(target)), target, options)
+
+/** Sets a field's value the way typing does, so React's `onChange` hears it. */
+function setValue(field: HTMLInputElement | HTMLTextAreaElement, value: string) {
+	const proto = Object.getPrototypeOf(field) as object
+	Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(field, value)
+	field.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+export async function play(root: HTMLElement, script: Script, options: PlayOptions) {
+	const { signal, ready, point, typing = 45 } = options
+	for (const step of script) {
+		await ready?.()
+		if (signal.aborted) throw signal.reason
+		if ('wait' in step) await sleep(step.wait, signal)
+		else if ('see' in step) await element(root, step.see, options)
+		else if ('seeText' in step)
+			await waitFor(() => root.textContent?.includes(step.seeText), `“${step.seeText}”`, options)
+		else if ('click' in step) {
+			const el = await element(root, step.click, options)
+			await point?.(el)
+			if (signal.aborted) throw signal.reason
+			el.click()
+		} else {
+			const field = (await element(root, step.typeInto, options)) as HTMLInputElement
+			await point?.(field)
+			for (let i = 1; i <= step.text.length; i++) {
+				setValue(field, step.text.slice(0, i))
+				await sleep(typing, signal)
+			}
+		}
+	}
+}
