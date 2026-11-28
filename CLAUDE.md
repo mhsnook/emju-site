@@ -56,8 +56,9 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
   typecheck; its bare imports resolve from upstream's `node_modules`.
 - `pnpm dev` and `pnpm build` run `pnpm demos build` first. The first run clones each pinned
   commit into `demos/.cache/` and installs its dependencies; after that a build is skipped
-  unless the pin, the demo folder or the kit changed. Builds land in `public/demo/<app>/`, and
-  each frame's policy is written to `public/_headers`. All three are gitignored.
+  unless the pin, the demo folder or the kit changed. Builds land in `public/demo/<app>/`
+  (gitignored with the cache). Each frame's policy is written to a marked block in
+  `public/_headers`; the rest of that file is the site's own.
 - The page's copy for each app is in `src/content/demos.ts`.
 - `/demos?demo=<app>&view=<n>` is the page's only address; apps have no pages of their own.
   Landing on it scrolls to the window with that app and view picked.
@@ -66,8 +67,8 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
 
 - Add `data-testid` (or `aria-label`) markers to new interactive elements so scenes can
   target them by intent.
-- Unit tests: co-located `*.test.ts` in `src/lib`, or `-*.test.ts` inside a microproject
-  folder. E2E scenes: `scenetest/scenes/*.spec.md`.
+- Unit tests: co-located `*.test.ts` in `src/lib`, `-*.test.ts` inside a microproject
+  folder, or `*.test.ts` beside the code in `demos/kit/src`. E2E scenes: `scenetest/scenes/*.spec.md`.
 - After a fresh `openTo`, allow for hydration before clicking handler-driven controls (the
   contact scene uses a short `wait`).
 

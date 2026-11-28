@@ -34,7 +34,6 @@ export function fit(
 		height: `${size.height}px`,
 		transformOrigin: '0 0',
 	})
-	stage.style.aspectRatio = `${size.width} / ${size.height}`
 	const apply = () => {
 		const scale = stage.clientWidth / size.width
 		frame.style.transform = `scale(${scale})`

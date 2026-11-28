@@ -6,12 +6,18 @@ import type { DemoConfig } from './config.ts'
 import { cacheDir } from './paths.ts'
 
 /**
- * A child process's environment without what the outer `pnpm` run set, so the checkout's own
- * package manager and settings apply there.
+ * A child process's environment without what the outer `pnpm` script run set about this site,
+ * so the checkout's own package manager and package apply there. The user's own `npm_config_*`
+ * settings (registry, proxy, CA) stay.
  */
 function cleanEnv() {
 	return Object.fromEntries(
-		Object.entries(process.env).filter(([k]) => !/^(npm_|PNPM_|pnpm_)/.test(k))
+		Object.entries(process.env).filter(
+			([k]) =>
+				!/^(npm_package_|npm_lifecycle_|npm_node_execpath|npm_execpath|PNPM_SCRIPT_SRC_DIR)/.test(
+					k
+				) && k !== 'npm_config_user_agent'
+		)
 	)
 }
 

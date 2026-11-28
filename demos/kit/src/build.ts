@@ -195,7 +195,7 @@ function frameDocument(
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${escapeAttr(policy(demo.frame))}">
-<title>${demo.frame.title}</title>
+<title>${escapeAttr(demo.frame.title).replace(/</g, '&lt;')}</title>
 <script type="application/json" id="demo-config">${escapeJson(demo.frame)}</script>
 ${css.map((file) => `<link rel="stylesheet" href="${base}${file}">`).join('\n')}
 ${preload.map((file) => `<link rel="modulepreload" href="${base}${file}">`).join('\n')}

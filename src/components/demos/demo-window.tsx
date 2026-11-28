@@ -33,6 +33,7 @@ function useWide() {
 }
 
 export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
+	const [visits, setVisits] = useState(0)
 	const wide = useWide()
 	const demo = live(current.id)
 	const views = current.views
@@ -50,7 +51,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 			id="demo-window"
 			data-testid="demo-window"
 			data-key={current.id}
-			className="rounded-box border-base-content/25 bg-base-100 scroll-mt-20 overflow-hidden border shadow-[0_12px_32px_-12px_oklch(26%_0.02_310/0.25)]"
+			className="rounded-box border-base-content/25 bg-base-100 shadow-base-content/15 scroll-mt-20 overflow-hidden border shadow-lg"
 		>
 			<div className="border-base-300 bg-base-200 border-b px-3 pt-2.5">
 				<div role="group" aria-label="Demos" className="flex items-end gap-0.5 overflow-x-auto">
@@ -123,6 +124,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						name={current.name}
 						size={demo.size}
 						path={shown.path}
+						visit={visits}
 						onLocation={(href) => hear(demo.id, { location: href })}
 						onBlocked={() => hear(demo.id, { blocked: true })}
 					/>
@@ -159,7 +161,10 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 									data-testid="demo-view"
 									data-key={String(i + 1)}
 									aria-pressed={on}
-									onClick={() => onView(i + 1)}
+									onClick={() => {
+										setVisits((n) => n + 1)
+										onView(i + 1)
+									}}
 									className={`font-ui rounded-field text-base-content flex min-h-11 cursor-pointer items-center gap-2 border px-3.5 py-2 text-sm font-medium ${on ? 'border-primary bg-primary/15' : 'border-base-300 hover:border-primary/60'}`}
 								>
 									<span className="text-base-content/40">{i + 1}</span>

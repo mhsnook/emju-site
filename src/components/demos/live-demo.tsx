@@ -8,6 +8,8 @@ type Props = {
 	name: string
 	size: { width: number; height: number }
 	path?: string
+	/** Goes up on every view click, so clicking the view already shown brings the app back to it. */
+	visit: number
 	onLocation: (href: string) => void
 	onBlocked: (what: string) => void
 }
@@ -17,12 +19,12 @@ type Props = {
  * window. Changing `path` moves the app's router without reloading it, so what a visitor did in
  * one view is still there in the next.
  */
-export function LiveDemo({ id, name, size, path, onLocation, onBlocked }: Props) {
+export function LiveDemo({ id, name, size, path, visit, onLocation, onBlocked }: Props) {
 	const stage = useRef<HTMLDivElement>(null)
 	const frame = useRef<HTMLIFrameElement>(null)
 	const [src] = useState(() => frameUrl(id, { path }))
 	const [ready, setReady] = useState(false)
-	const shown = useRef(path)
+	const shown = useRef(`${visit}:${path}`)
 
 	const heard = useEffectEvent((message: Parameters<Parameters<typeof listen>[1]>[0]) => {
 		if (message.type === 'ready') setReady(true)
@@ -34,10 +36,10 @@ export function LiveDemo({ id, name, size, path, onLocation, onBlocked }: Props)
 	useEffect(() => listen(frame.current!, heard), [])
 
 	useEffect(() => {
-		if (!ready || !path || path === shown.current) return
-		shown.current = path
+		if (!ready || !path || `${visit}:${path}` === shown.current) return
+		shown.current = `${visit}:${path}`
 		send(frame.current!, { type: 'navigate', to: path })
-	}, [ready, path])
+	}, [ready, path, visit])
 
 	// The app opens in EMJU's colours and moves to its own once it is on screen.
 	useEffect(() => {
@@ -56,7 +58,12 @@ export function LiveDemo({ id, name, size, path, onLocation, onBlocked }: Props)
 	}, [ready])
 
 	return (
-		<div ref={stage} data-testid="demo-stage" className="bg-base-200 relative overflow-hidden">
+		<div
+			ref={stage}
+			data-testid="demo-stage"
+			className="bg-base-200 relative overflow-hidden"
+			style={{ aspectRatio: `${size.width} / ${size.height}` }}
+		>
 			<iframe
 				ref={frame}
 				src={src}

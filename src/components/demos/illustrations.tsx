@@ -175,7 +175,7 @@ function Sunlo() {
 function Rsvp() {
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="rounded-box flex h-45 flex-col items-center justify-center gap-2 bg-[oklch(32%_0.06_320)] text-[oklch(94%_0.02_320)]">
+			<div className="rounded-box bg-neutral text-neutral-content flex h-45 flex-col items-center justify-center gap-2">
 				<span aria-hidden className="h-3.5 w-px bg-current opacity-60" />
 				<span className="text-[2.75rem]">
 					lea<span className="text-primary">r</span>ner

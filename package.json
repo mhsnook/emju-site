@@ -10,7 +10,7 @@
 		"generate-routes": "tsr generate",
 		"build": "pnpm demos build && vite build",
 		"preview": "vite preview",
-		"start": "vite dev --port 3000",
+		"start": "pnpm demos build && vite dev --port 3000",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"scene": "scenetest",

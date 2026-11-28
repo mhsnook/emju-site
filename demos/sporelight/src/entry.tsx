@@ -13,8 +13,11 @@ room.load(dataset)
 const history = createMemoryHistory({ initialEntries: [frame.path] })
 const router = createRouter({ routeTree, history, defaultPreload: 'intent' })
 router.subscribe('onResolved', () => frame.location(router.state.location.href))
+const unsubscribe = router.subscribe('onRendered', () => {
+	unsubscribe()
+	requestAnimationFrame(() => frame.ready())
+})
 frame.on('navigate', (m) => void router.navigate({ to: m.to }))
 frame.onInternalLink((href) => void router.navigate({ href }))
 
 createRoot(document.getElementById('root')!).render(<RouterProvider router={router} />)
-frame.ready()

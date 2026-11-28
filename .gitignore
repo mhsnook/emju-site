@@ -23,4 +23,3 @@ scenetest-reports
 # Demo checkouts, and the demo builds made from them (`pnpm demos build`).
 demos/.cache
 public/demo
-public/_headers
