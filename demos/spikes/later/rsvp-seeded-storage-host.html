@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:oklch(99% 0.004 95);font-family:system-ui}
+.window{width:min(100vw - 40px, 1400px);margin:20px auto;border:1px solid #bbb;border-radius:10px;overflow:hidden}
+#bar{padding:6px 12px;font-size:13px;background:#f3f1ea;border-bottom:1px solid #ddd}
+/* The app always lays out at --logical px wide; the window scales it to fit. */
+.stage{--logical:1280;--h:720;position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:var(--logical)/var(--h)}
+.stage iframe{position:absolute;inset:0 auto auto 0;width:calc(var(--logical)*1px);height:calc(var(--h)*1px);border:0;transform-origin:0 0;transform:scale(calc(100cqw/(var(--logical)*1px)))}
+</style>
+<div class="window"><div id="bar">rsvp-reader · demo</div><div class="stage"><iframe id="f" title="RSVP reader demo" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
+<script>
+const text = 'She read the line twice before she understood what it was asking of her, and then she read it a third time, slowly, the way you read a letter you have waited a long time to receive. '.repeat(12)
+const words = text.trim().split(/\s+/)
+let h = 0; const sample = words.slice(0, 100).join(' '); for (let i = 0; i < sample.length; i++) h = ((h << 5) - h + sample.charCodeAt(i)) | 0
+const hash = 'rsvp_' + (h >>> 0).toString(36)
+const seed = { 'rsvp-texts': JSON.stringify({ [hash]: text }), 'rsvp-reading-positions': JSON.stringify({ [hash]: { name: 'A short passage', idx: 41, wpm: 320, wordCount: words.length, updatedAt: 1795000000000 } }), 'rsvp-theme': 'dark', 'rsvp-font': 'mono', 'rsvp-chunk-size': '1' }
+window.blockedSeen = []; addEventListener('message', (e) => { if (e.origin === location.origin && e.data.demoBlocked) blockedSeen.push(e.data.demoBlocked) })
+document.getElementById('f').src = './frame.html?seed=' + encodeURIComponent(JSON.stringify(seed))
+</script>

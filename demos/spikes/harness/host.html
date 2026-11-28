@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:oklch(99% 0.004 95);font-family:system-ui}
+.window{width:min(100vw - 40px, 1400px);margin:20px auto;border:1px solid #bbb;border-radius:10px;overflow:hidden}
+#bar{padding:6px 12px;font-size:13px;background:#f3f1ea;border-bottom:1px solid #ddd;display:flex;gap:8px;align-items:center}
+#bar button{font:inherit;padding:3px 10px;border:1px solid #bbb;border-radius:6px;background:#fff}#bar button[aria-pressed=true]{background:#e9d8f7;border-color:#b98ae0}
+.stage{--logical:1600;--h:900;position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:var(--logical)/var(--h)}
+.stage iframe{position:absolute;inset:0 auto auto 0;width:calc(var(--logical)*1px);height:calc(var(--h)*1px);border:0;transform-origin:0 0;transform:scale(calc(100cqw/(var(--logical)*1px)))}
+</style>
+<div class="window"><div id="bar"></div><div class="stage"><iframe id="f" src="./frame.html" title="HTTP contract harness dashboard" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
+<script type="module">
+const stages = ['inventory', 'profile', 'dev-failing', 'dev-passing', 'production-failing', 'experiment', 'good-enough']
+const recordings = Object.fromEntries(await Promise.all(stages.map(async (s) => [s, await (await fetch(`./recording/${s}.json`)).json()])))
+const f = document.getElementById('f'), bar = document.getElementById('bar')
+window.blockedSeen = []; addEventListener('message', (e) => { if (e.origin === location.origin && e.data.demoBlocked) blockedSeen.push(e.data.demoBlocked) })
+window.show = (stage) => { f.contentWindow.postMessage({ demoState: recordings[stage] }, location.origin); for (const b of bar.children) b.setAttribute('aria-pressed', b.textContent === stage) }
+for (const s of stages) { const b = document.createElement('button'); b.textContent = s; b.onclick = () => show(s); bar.append(b) }
+if (f.contentWindow.demoGuard) show('inventory'); else f.addEventListener('load', () => show('inventory'))
+window.ready = true
+</script>
