@@ -39,7 +39,8 @@ Optimise for desktop. On phones, cut hard: anything that is not broken and not l
 
 ## How a demo runs
 
-All of this was tested in headless Chromium only. Working versions are in [`spikes/`](spikes/).
+All of this was tested in headless Chromium only. The spikes that first proved it were removed once
+the kit replaced them; they are in commit `8ea990a` (`demos/spikes/`).
 
 **The frame document is ours.** Before any app code loads, it installs:
 
@@ -74,7 +75,7 @@ interpolate. Tested on Sporelight's tokens.
 
 ## How a demo is built
 
-- **The driver runs upstream's own toolchain.** [`spikes/build.mjs`](spikes/build.mjs) loads
+- **The driver runs upstream's own toolchain.** `demos/kit/src/build.ts` loads
   Vite, the React plugin and Tailwind from the upstream checkout's `node_modules`, with the
   checkout as the Vite root. Each app keeps its own lockfile, and there is no React or router
   version coupling with this site. Run `pnpm install --frozen-lockfile` in the checkout first
@@ -177,7 +178,7 @@ condition" and "Trial report" views do not exist upstream yet; leave them out.
 Three views are planned: a showcase (a review card and a friend chat at phone width, with
 placeholder content), a request thread on the real route, and the coach replaying a scripted
 conversation. The whole app builds with its one Supabase client module swapped for a stand-in.
-The stand-in in `spikes/later/` answers nothing and logs each call; the real one is not written.
+The stand-in in `demos/spikes/later/` at `8ea990a` answers nothing and logs each call; the real one is not written.
 A full review session is parked.
 
 ### Scenetest: waits on upstream
@@ -230,11 +231,19 @@ one address, and it opens the page scrolled to the window with that app and view
 - The harness frame's "copy prompt" button writes to the clipboard from inside the frame.
 - A live demo's window fills the screen below the sticky header. The app keeps its width and
   takes the height left, so there is no fixed logical height any more.
+- Pomoduo: two members' screens share one session through a room in a hidden third frame, over
+  a BroadcastChannel the page names for each visit. The plan put the room in the host page; a
+  frame keeps upstream's code under the frame policy, and it outlives the screens the same way.
+  A pause on one screen pauses the other, and the music click reloads only Sam's screen, as the
+  same member, with the clock where it was.
+- Pomoduo's YouTube variant loads the iframe API and both players. Only the first screen gets it,
+  so the music does not play twice. In the base frames a stand-in for `lib/youtube.ts` holds the
+  API load back, so nothing is refused and the console stays clean.
+- Pomoduo uses EMJU's own theme, so it has no colour change.
 - Sporelight's name change (`POST /api/me/name`) is answered in the tab with upstream's
   `displayNameSchema` and the same `people` update the server makes.
 
 ## Not verified
 
 - Anything in Firefox or Safari.
-- The theme morph on Pomoduo's tokens.
 - How large the demo bundles are once split by route.

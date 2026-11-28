@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import type { DemoConfig } from './config.ts'
+import type { DemoConfig, FrameConfig } from './config.ts'
 import { demosDir, siteDir } from './paths.ts'
 import { policy } from './policy.ts'
 
@@ -120,6 +120,12 @@ export async function build(
 		runtime: join(demosDir, 'kit/src/frame/index.ts'),
 		...(demo.build.boot ? { boot: resolve(here, demo.build.boot) } : {}),
 		demo: entry,
+		...Object.fromEntries(
+			Object.entries(demo.build.documents ?? {}).map(([name, file]) => [
+				name,
+				resolve(here, file),
+			])
+		),
 	}
 	const bundlerOptions = { input, preserveEntrySignatures: 'exports-only', output }
 	const cwd = process.cwd()
@@ -150,30 +156,35 @@ export async function build(
 	}
 
 	const manifest: Manifest = JSON.parse(readFileSync(join(outDir, '.vite/manifest.json'), 'utf8'))
-	const entries = Object.keys(input).map((name) => {
+	const entryOf = (name: string) => {
 		const key = Object.keys(manifest).find(
 			(k) => manifest[k].isEntry && manifest[k].name === name
 		)
 		if (!key) throw new Error(`${demo.id}: the build has no ${name} entry`)
 		return key
-	})
-	const css = new Set<string>()
-	const preload = new Set<string>()
-	const collect = (key: string, seen = new Set<string>()) => {
-		if (seen.has(key)) return
-		seen.add(key)
-		manifest[key].css?.forEach((file) => css.add(file))
-		manifest[key].imports?.forEach((k) => {
-			preload.add(manifest[k].file)
-			collect(k, seen)
-		})
 	}
-	entries.forEach((key) => collect(key))
-	const scripts = entries.map((key) => manifest[key].file)
-	writeFileSync(
-		join(outDir, 'frame.html'),
-		frameDocument(demo, base, scripts, [...css], [...preload])
-	)
+	const first = ['runtime', ...(demo.build.boot ? ['boot'] : [])]
+	const write = (file: string, own: string, frame: FrameConfig) => {
+		const entries = [...first, own].map(entryOf)
+		const css = new Set<string>()
+		const preload = new Set<string>()
+		const collect = (key: string, seen = new Set<string>()) => {
+			if (seen.has(key)) return
+			seen.add(key)
+			manifest[key].css?.forEach((f) => css.add(f))
+			manifest[key].imports?.forEach((k) => {
+				preload.add(manifest[k].file)
+				collect(k, seen)
+			})
+		}
+		entries.forEach((key) => collect(key))
+		const scripts = entries.map((key) => manifest[key].file)
+		writeFileSync(join(outDir, file), frameDocument(frame, base, scripts, [...css], [...preload]))
+	}
+	for (const [name, frame] of frameDocuments(demo)) {
+		const document = name.startsWith('frame') ? 'demo' : name
+		write(`${name}.html`, document, frame)
+	}
 	writeFileSync(
 		join(outDir, 'build.json'),
 		JSON.stringify({ id, demo: demo.id, commit, builtAt: new Date().toISOString() }, null, '\t')
@@ -183,8 +194,29 @@ export async function build(
 const escapeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 const escapeAttr = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
+/** Every frame document a demo is served as, by file name, with the settings it is written with. */
+export function frameDocuments(demo: DemoConfig): [string, FrameConfig][] {
+	const variants = Object.entries(demo.variants ?? {}).map(
+		([name, over]): [string, FrameConfig] => [`frame-${name}`, layer(demo.frame, over)]
+	)
+	const documents = Object.keys(demo.build?.documents ?? {}).map((name): [string, FrameConfig] => [
+		name,
+		demo.frame,
+	])
+	return [['frame', demo.frame], ...variants, ...documents]
+}
+
+function layer(frame: FrameConfig, over: Partial<FrameConfig>): FrameConfig {
+	const allow = { ...frame.allow }
+	for (const [directive, sources] of Object.entries(over.allow ?? {})) {
+		const key = directive as keyof typeof allow
+		allow[key] = [...(allow[key] ?? []), ...(sources ?? [])]
+	}
+	return { ...frame, ...over, allow }
+}
+
 function frameDocument(
-	demo: DemoConfig,
+	frame: FrameConfig,
 	base: string,
 	scripts: string[],
 	css: string[],
@@ -194,9 +226,9 @@ function frameDocument(
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${escapeAttr(policy(demo.frame))}">
-<title>${escapeAttr(demo.frame.title).replace(/</g, '&lt;')}</title>
-<script type="application/json" id="demo-config">${escapeJson(demo.frame)}</script>
+<meta http-equiv="Content-Security-Policy" content="${escapeAttr(policy(frame))}">
+<title>${escapeAttr(frame.title).replace(/</g, '&lt;')}</title>
+<script type="application/json" id="demo-config">${escapeJson(frame)}</script>
 ${css.map((file) => `<link rel="stylesheet" href="${base}${file}">`).join('\n')}
 ${preload.map((file) => `<link rel="modulepreload" href="${base}${file}">`).join('\n')}
 ${scripts.map((file) => `<script type="module" src="${base}${file}"></script>`).join('\n')}

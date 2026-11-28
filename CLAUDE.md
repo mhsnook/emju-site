@@ -62,6 +62,10 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
 - A demo is either a Vite build of the app (`build`, e.g. Sporelight) or one of upstream's own
   HTML documents with our boot script placed first (`page`, e.g. the harness dashboard).
   Recorded content is made by `pnpm demos record <app>` and committed in the demo folder.
+- A demo can show several members' `screens` side by side, with a `room` document the page keeps
+  open behind them (Pomoduo), and `variants` of its frame with a looser policy that a click
+  switches to (Pomoduo's YouTube). `pass` lets named URL prefixes through to the network;
+  `quiet` refuses requests without the "needs the real app" notice.
 - The page's copy for each app is in `src/content/demos.ts`.
 - `/demos?demo=<app>&view=<n>` is the page's only address; apps have no pages of their own.
   Landing on it scrolls to the window with that app and view picked.

@@ -1,3 +1,4 @@
+import type { DemoConfig } from '@emju/demo-kit/config'
 import { useEffect, useState } from 'react'
 
 import { demosPage, type DemoCopy } from '#/content/demos'
@@ -15,7 +16,8 @@ type Props = {
 	onView: (view: number) => void
 }
 
-const live = (id: string) => (id in demos ? demos[id as keyof typeof demos] : undefined)
+const live = (id: string): DemoConfig | undefined =>
+	id in demos ? demos[id as keyof typeof demos] : undefined
 
 /** Wide enough to run an app at its own width without it turning to mush. */
 const wideQuery = '(min-width: 768px)'
@@ -34,6 +36,7 @@ function useWide() {
 
 export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 	const [visits, setVisits] = useState(0)
+	const [variant, setVariant] = useState<{ id: string; name: string }>()
 	const wide = useWide()
 	const demo = live(current.id)
 	const views = current.views
@@ -104,11 +107,26 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						<span className="text-base-content">{current.name}</span>
 					)}
 				</span>
+				{running &&
+					current.variant &&
+					demo.variants?.[current.variant.name] &&
+					variant?.id !== current.id && (
+						<button
+							type="button"
+							data-testid="demo-variant"
+							onClick={() => setVariant({ id: current.id, name: current.variant!.name })}
+							className="font-ui rounded-field border-base-300 hover:border-primary/60 text-base-content cursor-pointer border px-3 py-1 text-xs whitespace-nowrap"
+						>
+							{current.variant.label}
+						</button>
+					)}
 				<span className="font-ui text-base-content/60 text-xs whitespace-nowrap">
 					{blocked ? (
 						<span data-testid="demo-blocked" className="text-base-content">
 							{demosPage.needsRealApp}
 						</span>
+					) : running && current.variant && variant?.id === current.id ? (
+						current.variant.on
 					) : running ? (
 						current.status
 					) : (
@@ -123,9 +141,10 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 				) : running ? (
 					<LiveDemo
 						key={current.id}
-						id={demo.id}
+						demo={demo}
 						name={current.name}
-						width={demo.width}
+						screenLabels={current.screens}
+						variant={variant?.id === current.id ? variant.name : undefined}
 						path={shown.path}
 						visit={visits}
 						onLocation={(href) => hear(demo.id, { location: href })}

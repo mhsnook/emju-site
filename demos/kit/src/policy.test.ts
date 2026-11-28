@@ -34,3 +34,12 @@ describe('policy', () => {
 		expect(d['connect-src']).toBe(`connect-src 'none'`)
 	})
 })
+
+describe('policy pass', () => {
+	it('opens connect-src only to the origins a frame lets through', () => {
+		const d = directives(
+			policy({ pass: ['https://www.youtube.com/oembed', 'https://www.youtube.com/other'] })
+		)
+		expect(d['connect-src']).toBe('connect-src https://www.youtube.com')
+	})
+})

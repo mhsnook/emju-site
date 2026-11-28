@@ -4,7 +4,7 @@ import type { FrameConfig } from './config.ts'
  * The frame's content security policy. `connect-src 'none'` is what keeps a demo off the
  * network; the fetch guard only makes the refusal quiet.
  */
-export function policy(frame: Pick<FrameConfig, 'allow' | 'inlineScripts'>): string {
+export function policy(frame: Pick<FrameConfig, 'allow' | 'inlineScripts' | 'pass'>): string {
 	const extra = (directive: keyof NonNullable<FrameConfig['allow']>) =>
 		(frame.allow?.[directive] ?? []).map((s) => ` ${s}`).join('')
 	return [
@@ -14,7 +14,9 @@ export function policy(frame: Pick<FrameConfig, 'allow' | 'inlineScripts'>): str
 		`font-src 'self'${extra('font-src')}`,
 		`img-src 'self' data:${extra('img-src')}`,
 		`frame-src ${frame.allow?.['frame-src']?.join(' ') ?? `'none'`}`,
-		`connect-src 'none'`,
+		frame.pass?.length
+			? `connect-src ${[...new Set(frame.pass.map((url) => new URL(url).origin))].join(' ')}`
+			: `connect-src 'none'`,
 		// worker-src falls back to script-src 'self', which would let a demo register a service
 		// worker over emju.in itself.
 		`worker-src 'none'`,

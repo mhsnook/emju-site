@@ -29,6 +29,8 @@ export type DemoConfig = {
 		packages?: Record<string, string>
 		/** Vite plugins, loaded from the checkout's own `node_modules`. */
 		plugins: PluginSpec[]
+		/** More frame documents, by name → entry, each written to `<name>.html` with the same guards and boot. */
+		documents?: Record<string, string>
 	}
 	/**
 	 * For a demo whose frame is one of upstream's own HTML documents rather than a Vite build: the
@@ -38,7 +40,19 @@ export type DemoConfig = {
 	page?: { from: string; boot: string }
 	/** A module whose default export records this demo's content from the checkout. */
 	record?: string
+	/**
+	 * Several screens of the app side by side, each a frame with these extra URL parameters.
+	 * One screen when absent.
+	 */
+	screens?: Record<string, string>[]
+	/** A frame document the page keeps open, out of sight, for as long as the demo is shown. */
+	room?: string
 	frame: FrameConfig
+	/**
+	 * Other versions of the frame document, by name, written to `frame-<name>.html`. Each is the
+	 * frame with these settings laid over it, e.g. a policy that allows a video host.
+	 */
+	variants?: Record<string, Partial<FrameConfig>>
 }
 
 /** A package name, called with no options, or the module, its export and the options to call it with. */
@@ -61,6 +75,13 @@ export type FrameConfig = {
 	allow?: Partial<
 		Record<'script-src' | 'style-src' | 'img-src' | 'font-src' | 'frame-src', string[]>
 	>
+	/**
+	 * URL prefixes the frame lets through to the network, e.g. a video host's title lookup. Their
+	 * origins are added to the policy's connect-src; everything else is still refused.
+	 */
+	pass?: string[]
+	/** URL prefixes refused without telling the page, for requests the app makes on its own. */
+	quiet?: string[]
 	/** The frame document carries an inline script of upstream's (a single-file dashboard). */
 	inlineScripts?: boolean
 }

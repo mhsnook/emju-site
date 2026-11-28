@@ -25,6 +25,10 @@ export type DemoCopy = {
 	views: DemoView[]
 	/** The view shown first, counting from 1. */
 	start?: number
+	/** What each screen is called, for an app shown as several members' screens. */
+	screens?: string[]
+	/** A version of the app a visitor turns on by clicking, e.g. one that loads a video host. */
+	variant?: { name: string; label: string; on: string }
 	ways: { label: string; text: string }[]
 	links: { label: string; href: string }[]
 }
@@ -223,6 +227,12 @@ export const demoCopy: DemoCopy[] = [
 		after: '.',
 		status: 'Live',
 		host: 'pomoduo.emju.in',
+		screens: ['Sam’s screen', 'Esha’s screen'],
+		variant: {
+			name: 'youtube',
+			label: 'Play the music (loads YouTube)',
+			on: 'Music from YouTube, on Sam’s screen',
+		},
 		line: 'A pomodoro timer for working alongside friends, with one shared clock and a dance break.',
 		about: 'Anyone in the session can start, pause or skip the clock, and everyone’s timer and music move together. On break you vote for dance music or a quick call; when the break ends, the call cuts and the work track picks up again.',
 		shows: ['delight', 'multiplayer', 'audio calls', 'realtime sync'],
