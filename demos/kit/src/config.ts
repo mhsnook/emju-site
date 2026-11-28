@@ -48,6 +48,14 @@ export type DemoConfig = {
 	/** A frame document the page keeps open, out of sight, for as long as the demo is shown. */
 	room?: string
 	frame: FrameConfig
+	/** How `pnpm demos gate` checks a proposed pin. */
+	gate?: {
+		/**
+		 * Upstream's tsconfig for the app's code, relative to the checkout. Gate a extends it and
+		 * adds our files to its program. Default `tsconfig.json`.
+		 */
+		tsconfig?: string
+	}
 	/**
 	 * Other versions of the frame document, by name, written to `frame-<name>.html`. Each is the
 	 * frame with these settings laid over it, e.g. a policy that allows a video host.

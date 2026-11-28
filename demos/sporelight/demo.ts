@@ -23,6 +23,8 @@ export default {
 			'@tailwindcss/vite',
 		],
 	},
+	// Its tsconfig.json is a solution file; the app's code is in this project.
+	gate: { tsconfig: 'tsconfig.app.json' },
 	frame: {
 		title: 'Sporelight',
 		path: '/news/review',

@@ -3,15 +3,16 @@ const session = {
 	data: { user: { id: 'demo-editor', email: 'editor@example.org', role: 'editor' } },
 	isPending: false,
 }
-const ok = async () => ({ data: null, error: null })
-export const createAuthClient = () => ({
+type Failure = { status?: number; message?: string; code?: string }
+const ok = async (_request?: unknown) => ({ data: null, error: null as Failure | null })
+export const createAuthClient = (_options?: unknown) => ({
 	useSession: () => session,
 	signOut: ok,
 	admin: { banUser: ok, unbanUser: ok, setRole: ok },
 	emailOtp: { sendVerificationOtp: ok },
 	signIn: { emailOtp: ok },
 	$store: {
-		notify() {},
+		notify(_signal: string) {},
 		atoms: {
 			session: {
 				subscribe(fn: (s: typeof session) => void) {
