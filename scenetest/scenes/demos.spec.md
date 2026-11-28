@@ -51,3 +51,16 @@ visitor:
 - see demo-window
 - seeText What a reader sees
 - seeText sporelight.emju.in/q/health-bill
+
+# visitor sees the contract harness's recorded run, opening on production
+
+visitor:
+
+- openTo /demos?demo=harness
+- see demo-frame
+- seeText Slower in production
+- seeText localhost:4800/
+- seeText A recorded run, on simulated sites
+- wait 1000
+- click demo-view 1
+- seeText Measure what every route of the old site does today

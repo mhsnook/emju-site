@@ -60,7 +60,7 @@ window.fetch = async (input, init) => {
 		if (response) return response
 	}
 	report(`${request.method} ${new URL(request.url).pathname}`)
-	return json(503, { error: 'Not available in the demo.' })
+	return json(503, { error: config.refusal ?? 'Not available in the demo.' })
 }
 
 // Sockets and streams never open. Each reports itself, then closes the way a refused connection does.
@@ -119,7 +119,8 @@ window.addEventListener('submit', (e) => {
 
 // The frame opens in EMJU's colours and lets go of them when the page says so.
 const root = document.documentElement
-const tokens = Object.entries(config.morph ?? {})
+const dark = config.morphDark && window.matchMedia('(prefers-color-scheme: dark)').matches
+const tokens = Object.entries((dark ? config.morphDark : config.morph) ?? {})
 for (const [name, value] of tokens) {
 	try {
 		CSS.registerProperty({ name, syntax: '<color>', inherits: true, initialValue: 'transparent' })

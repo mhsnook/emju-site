@@ -30,6 +30,14 @@ export type DemoConfig = {
 		/** Vite plugins, loaded from the checkout's own `node_modules`. */
 		plugins: PluginSpec[]
 	}
+	/**
+	 * For a demo whose frame is one of upstream's own HTML documents rather than a Vite build: the
+	 * document (relative to the checkout), and our boot module, bundled as a classic script and
+	 * placed ahead of the document's own scripts.
+	 */
+	page?: { from: string; boot: string }
+	/** A module whose default export records this demo's content from the checkout. */
+	record?: string
 	frame: FrameConfig
 }
 
@@ -45,6 +53,10 @@ export type FrameConfig = {
 	storage?: Record<string, string>
 	/** The app's colour tokens and EMJU's value for each. The frame opens in these and moves to the app's own. */
 	morph?: Record<string, string>
+	/** EMJU's values for the same tokens when the visitor's system is in dark mode. */
+	morphDark?: Record<string, string>
+	/** What a refused request tells the app, in the `error` of its 503. */
+	refusal?: string
 	/** Extra sources the policy allows, by directive. */
 	allow?: Partial<
 		Record<'script-src' | 'style-src' | 'img-src' | 'font-src' | 'frame-src', string[]>
@@ -52,5 +64,3 @@ export type FrameConfig = {
 	/** The frame document carries an inline script of upstream's (a single-file dashboard). */
 	inlineScripts?: boolean
 }
-
-export const defineDemo = <T extends DemoConfig>(config: T) => config

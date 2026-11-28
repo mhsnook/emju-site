@@ -23,6 +23,8 @@ export type DemoCopy = {
 	about: string
 	shows: string[]
 	views: DemoView[]
+	/** The view shown first, counting from 1. */
+	start?: number
 	ways: { label: string; text: string }[]
 	links: { label: string; href: string }[]
 }
@@ -88,14 +90,36 @@ export const demoCopy: DemoCopy[] = [
 		name: 'HTTP contract harness',
 		word: 'a harness for moving websites',
 		after: ', ',
-		status: 'Open source',
-		host: 'localhost',
+		status: 'A recorded run, on simulated sites',
+		host: 'localhost:4800',
 		line: 'A record and a method for moving a website to a new framework or host, route by route.',
 		about: 'It lists a site’s routes, weights them by real traffic, measures the old site and the new one the same way, and keeps the whole history of the move: what was measured, what was tried and what was decided.',
 		shows: ['migrations', 'performance', 'Next.js → TanStack Start'],
 		views: [
-			{ label: 'Dashboard', caption: 'Every route, on every target, measured the same way.' },
+			{
+				label: 'Profile',
+				caption:
+					'Measure what every route of the old site does today, and lock it in. The sites here are simulated.',
+				path: 'profile',
+			},
+			{
+				label: 'Dev parity',
+				caption: 'A redirect that changed from 301 to 308, caught before anything deployed.',
+				path: 'dev-failing',
+			},
+			{
+				label: 'Production',
+				caption:
+					'Slower in production: both sites side by side, and a prompt to hand to an agent.',
+				path: 'production-failing',
+			},
+			{
+				label: 'Good enough',
+				caption: 'A person decides what is good enough, and the reason stays on the record.',
+				path: 'good-enough',
+			},
 		],
+		start: 3,
 		ways: [
 			{
 				label: 'Hire us for your move',

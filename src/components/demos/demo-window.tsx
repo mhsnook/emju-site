@@ -92,7 +92,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 					{running ? (
 						<>
 							{current.host}
-							<span className="text-base-content">{location ?? shown.path}</span>
+							<span className="text-base-content">{location}</span>
 						</>
 					) : (
 						<span className="text-base-content">{current.name}</span>

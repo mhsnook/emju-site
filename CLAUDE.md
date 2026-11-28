@@ -59,6 +59,9 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
   unless the pin, the demo folder or the kit changed. Builds land in `public/demo/<app>/`
   (gitignored with the cache). Each frame's policy is written to a marked block in
   `public/_headers`; the rest of that file is the site's own.
+- A demo is either a Vite build of the app (`build`, e.g. Sporelight) or one of upstream's own
+  HTML documents with our boot script placed first (`page`, e.g. the harness dashboard).
+  Recorded content is made by `pnpm demos record <app>` and committed in the demo folder.
 - The page's copy for each app is in `src/content/demos.ts`.
 - `/demos?demo=<app>&view=<n>` is the page's only address; apps have no pages of their own.
   Landing on it scrolls to the window with that app and view picked.

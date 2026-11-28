@@ -224,8 +224,13 @@ one address, and it opens the page scrolled to the window with that app and view
   `assets.html_handling` is `none`.
 - Split by route with upstream's own router plugin, Sporelight's review queue loads 24 chunks.
 
+- The theme morph works on the harness dashboard's tokens (`--bg`, `--panel`, `--ink`, …).
+- `pnpm demos record harness` records the four stages in about four minutes; set
+  `DEMOS_CHROMIUM` when Playwright's own Chromium is not installed.
+- The harness frame's "copy prompt" button writes to the clipboard from inside the frame.
+
 ## Not verified
 
 - Anything in Firefox or Safari.
-- The theme morph on the harness's and Pomoduo's tokens.
+- The theme morph on Pomoduo's tokens.
 - How large the demo bundles are once split by route.

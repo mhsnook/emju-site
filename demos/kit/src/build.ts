@@ -205,3 +205,59 @@ ${scripts.map((file) => `<script type="module" src="${base}${file}"></script>`).
 </html>
 `
 }
+
+/**
+ * Builds a demo whose frame is one of upstream's own HTML documents. Its inline scripts run as
+ * the document is parsed, before any module script, so our boot module is bundled as a classic
+ * script (with this site's Vite: there is no app to build upstream) and placed first in `<head>`.
+ */
+export async function buildPage(
+	demo: DemoConfig,
+	commit: string,
+	checkoutDir: string,
+	outDir: string,
+	base: string,
+	id: string
+) {
+	if (!demo.page) throw new Error(`${demo.id} has no page`)
+	const siteRequire = createRequire(join(siteDir, 'package.json'))
+	const vite = await import(pathToFileURL(siteRequire.resolve('vite')).href)
+	const boot = resolve(demosDir, demo.id, demo.page.boot)
+	const bundlerOptions = {
+		input: { boot },
+		output: { format: 'iife', entryFileNames: 'assets/[name]-[hash].js' },
+	}
+	await vite.build({
+		configFile: false,
+		root: join(demosDir, demo.id),
+		base,
+		mode: 'production',
+		publicDir: false,
+		logLevel: 'warn',
+		build: {
+			outDir,
+			emptyOutDir: true,
+			manifest: true,
+			...(Number(vite.version.split('.')[0]) >= 8
+				? { rolldownOptions: bundlerOptions }
+				: { rollupOptions: bundlerOptions }),
+		},
+	})
+	const manifest: Manifest = JSON.parse(readFileSync(join(outDir, '.vite/manifest.json'), 'utf8'))
+	const script = Object.values(manifest).find((chunk) => chunk.isEntry)?.file
+	if (!script) throw new Error(`${demo.id}: the boot build has no entry`)
+
+	const html = readFileSync(join(checkoutDir, demo.page.from), 'utf8')
+	const head = /<head[^>]*>/i.exec(html)
+	if (!head) throw new Error(`${demo.id}: ${demo.page.from} has no <head>`)
+	const ours = `
+<meta http-equiv="Content-Security-Policy" content="${escapeAttr(policy(demo.frame))}">
+<script type="application/json" id="demo-config">${escapeJson(demo.frame)}</script>
+<script src="${base}${script}"></script>`
+	const at = head.index + head[0].length
+	writeFileSync(join(outDir, 'frame.html'), html.slice(0, at) + ours + html.slice(at))
+	writeFileSync(
+		join(outDir, 'build.json'),
+		JSON.stringify({ id, demo: demo.id, commit, builtAt: new Date().toISOString() }, null, '\t')
+	)
+}

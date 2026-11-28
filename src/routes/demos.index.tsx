@@ -14,7 +14,7 @@ type Search = { demo?: DemoCopy['id']; view?: number }
 export const Route = createFileRoute('/demos/')({
 	validateSearch: (s: Record<string, unknown>): Search => ({
 		demo: demoCopy.some((d) => d.id === s.demo) ? (s.demo as DemoCopy['id']) : undefined,
-		view: Number.isInteger(s.view) && (s.view as number) > 1 ? (s.view as number) : undefined,
+		view: Number.isInteger(s.view) && (s.view as number) >= 1 ? (s.view as number) : undefined,
 	}),
 	head: () => ({
 		meta: [
@@ -34,7 +34,7 @@ function Demos() {
 	const search = Route.useSearch()
 	const navigate = useNavigate({ from: Route.fullPath })
 	const current = demoCopy.find((d) => d.id === search.demo) ?? demoCopy[0]
-	const view = Math.min(search.view ?? 1, current.views.length)
+	const view = Math.min(search.view ?? current.start ?? 1, current.views.length)
 	const pick = (id: DemoCopy['id']) =>
 		navigate({ search: { demo: id }, resetScroll: false, replace: true })
 	const live = current.id in demos
@@ -96,7 +96,10 @@ function Demos() {
 					onPick={pick}
 					onView={(v) =>
 						navigate({
-							search: { demo: search.demo, view: v > 1 ? v : undefined },
+							search: {
+								demo: search.demo,
+								view: v === (current.start ?? 1) ? undefined : v,
+							},
 							resetScroll: false,
 							replace: true,
 						})

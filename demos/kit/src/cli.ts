@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // pnpm demos build [id…] [--force]   Build each demo's published pin into public/demo/<id>/
 // pnpm demos checkout <id> [--proposed]   Check out a pin and print where it is
+// pnpm demos record <id>   Record a demo's content from its published pin, into demos/<id>/
+import { join } from 'node:path'
+
 import { demos } from '../../index.ts'
-import { build, buildId, builtId } from './build.ts'
+import { build, buildId, builtId, buildPage } from './build.ts'
 import { checkout } from './checkout.ts'
 import type { DemoConfig } from './config.ts'
 import { writeHeaders } from './headers.ts'
-import { publishedDir } from './paths.ts'
+import { demosDir, publishedDir } from './paths.ts'
 
 const [command, ...rest] = process.argv.slice(2)
 const flags = new Set(rest.filter((a) => a.startsWith('--')))
@@ -22,7 +25,7 @@ function fail(message: string): never {
 }
 
 if (command === 'build') {
-	for (const demo of picked.filter((d) => d.build)) {
+	for (const demo of picked.filter((d) => d.build || d.page)) {
 		const commit = demo.pins.published
 		const out = publishedDir(demo.id)
 		const id = buildId(demo, commit)
@@ -32,10 +35,16 @@ if (command === 'build') {
 		}
 		const dir = checkout(demo, commit)
 		const started = Date.now()
-		await build(demo, commit, dir, out, `/demo/${demo.id}/`, id)
+		await (demo.page ? buildPage : build)(demo, commit, dir, out, `/demo/${demo.id}/`, id)
 		console.log(`${demo.id}: built ${id} in ${((Date.now() - started) / 1000).toFixed(1)}s`)
 	}
 	writeHeaders(all)
+} else if (command === 'record') {
+	for (const demo of picked.filter((d) => d.record)) {
+		const dir = checkout(demo, demo.pins.published)
+		const { default: record } = await import(join(demosDir, demo.id, demo.record!))
+		await record({ checkout: dir, commit: demo.pins.published, out: join(demosDir, demo.id) })
+	}
 } else if (command === 'checkout') {
 	for (const demo of picked) {
 		console.log(
@@ -43,5 +52,7 @@ if (command === 'build') {
 		)
 	}
 } else {
-	fail('Usage: pnpm demos build [id…] [--force] | pnpm demos checkout <id> [--proposed]')
+	fail(
+		'Usage: pnpm demos build [id…] [--force] | pnpm demos record <id> | pnpm demos checkout <id> [--proposed]'
+	)
 }
