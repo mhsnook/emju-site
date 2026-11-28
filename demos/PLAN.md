@@ -212,8 +212,7 @@ Show its EMJU-skin illustration from the design, with its links.
 7. Illustrations and links for the three apps that are waiting.
 
 Settled with the owner: apps do not get pages of their own. `/demos?demo=<app>&view=<n>` is the
-one address; `/demos/<app>/<n>` redirects to it and `/demos#<app>-<n>` is rewritten to it, and
-each opens the page scrolled to the window with that app and view picked. Hosts:
+one address, and it opens the page scrolled to the window with that app and view picked. Hosts:
 `sporelight.emju.in` and `pomoduo.emju.in`.
 
 ## Verified while building (headless Chromium only)

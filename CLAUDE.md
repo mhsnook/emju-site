@@ -59,8 +59,8 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
   unless the pin, the demo folder or the kit changed. Builds land in `public/demo/<app>/`, and
   each frame's policy is written to `public/_headers`. All three are gitignored.
 - The page's copy for each app is in `src/content/demos.ts`.
-- `/demos?demo=<app>&view=<n>` is the page's only address. `/demos/<app>/<n>` (`demos.$.tsx`)
-  redirects to it and `#<app>-<n>` is rewritten to it; apps have no pages of their own.
+- `/demos?demo=<app>&view=<n>` is the page's only address; apps have no pages of their own.
+  Landing on it scrolls to the window with that app and view picked.
 
 ## Testing
 

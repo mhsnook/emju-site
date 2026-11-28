@@ -47,7 +47,7 @@ visitor:
 
 visitor:
 
-- openTo /demos/sporelight/2
+- openTo /demos?demo=sporelight&view=2
 - see demo-window
 - seeText What a reader sees
 - seeText sporelight.emju.in/q/health-bill

@@ -1,18 +1,15 @@
 import { frameUrl } from '@emju/demo-kit/host'
-import { createFileRoute, Link, useLocation, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { useEffect, useEffectEvent } from 'react'
 
 import { DemoWindow } from '#/components/demos/demo-window'
 import { markColour } from '#/components/demos/marks'
 import { demoCopy, demosPage, type DemoCopy } from '#/content/demos'
-import { demoAddress } from '#/lib/demo-address'
 
 import { demos } from '../../demos/index.ts'
 
 type Search = { demo?: DemoCopy['id']; view?: number }
-
-const ids = demoCopy.map((d) => d.id)
 
 export const Route = createFileRoute('/demos/')({
 	validateSearch: (s: Record<string, unknown>): Search => ({
@@ -41,14 +38,9 @@ function Demos() {
 	const pick = (id: DemoCopy['id']) =>
 		navigate({ search: { demo: id }, resetScroll: false, replace: true })
 	const live = current.id in demos
-	const hash = useLocation({ select: (l) => l.hash })
-
-	// A link that names an app opens the page at that app: `?demo=` as it is, or `#pomoduo-2`
-	// rewritten to it.
+	// A link that names an app opens the page scrolled to it.
 	const land = useEffectEvent(() => {
-		const fromHash = search.demo ? {} : demoAddress(hash, ids)
-		if (fromHash.demo) navigate({ search: fromHash, hash: '', replace: true, resetScroll: false })
-		if (search.demo || fromHash.demo) reveal()
+		if (search.demo) reveal()
 	})
 	useEffect(() => land(), [])
 
