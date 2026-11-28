@@ -8,7 +8,7 @@ export default {
 		proposed: '33edfb8c011d242a344040c04e39b5f0ebe46455',
 	},
 	prepare: [['pnpm', 'build']],
-	size: { width: 1600, height: 900 },
+	width: 1600,
 	page: { from: 'src/server/dashboard.html', boot: 'src/boot.ts' },
 	record: 'record.ts',
 	frame: {

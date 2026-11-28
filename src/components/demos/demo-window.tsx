@@ -46,15 +46,21 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 		setHeard((h) => ({ ...(h?.id === id ? h : {}), id, ...news }))
 
 	const running = demo && wide
+	// A live app's window fills the screen below the sticky header; the app takes the height left.
+	const tall = !!demo && wide !== false
 	return (
 		<div
 			id="demo-window"
 			data-testid="demo-window"
 			data-key={current.id}
-			className="rounded-box border-base-content/25 bg-base-100 shadow-base-content/15 scroll-mt-20 overflow-hidden border shadow-lg"
+			className={`rounded-box border-base-content/25 bg-base-100 shadow-base-content/15 scroll-mt-20 overflow-hidden border shadow-lg ${tall ? 'flex h-[calc(100svh-6rem)] min-h-[30rem] flex-col' : ''}`}
 		>
 			<div className="border-base-300 bg-base-200 border-b px-3 pt-2.5">
-				<div role="group" aria-label="Demos" className="flex items-end gap-0.5 overflow-x-auto">
+				<div
+					role="group"
+					aria-label="Demos"
+					className="-mb-px flex items-end gap-0.5 overflow-x-auto overflow-y-hidden"
+				>
 					<span aria-hidden className="flex flex-none gap-1.5 pr-3 pb-3.5 pl-1">
 						{[0, 1, 2].map((i) => (
 							<span key={i} className="bg-base-content/25 size-2.5 rounded-full" />
@@ -70,7 +76,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 								data-key={d.id}
 								aria-pressed={on}
 								onClick={() => onPick(d.id)}
-								className={`font-ui -mb-px flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-t-lg border border-b-0 px-4 py-2 text-sm ${on ? 'border-base-300 bg-base-100 text-base-content' : 'text-base-content/60 hover:text-base-content border-transparent'}`}
+								className={`font-ui flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-t-lg border border-b-0 px-4 py-2 text-sm ${on ? 'border-base-300 bg-base-100 text-base-content' : 'text-base-content/60 hover:text-base-content border-transparent'}`}
 							>
 								<span
 									aria-hidden
@@ -111,18 +117,15 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 				</span>
 			</div>
 
-			<div aria-live="polite">
+			<div aria-live="polite" className={tall ? 'flex min-h-0 flex-1 flex-col' : undefined}>
 				{wide === undefined && demo ? (
-					<div
-						className="bg-base-200"
-						style={{ aspectRatio: `${demo.size.width} / ${demo.size.height}` }}
-					/>
+					<div className="bg-base-200 flex-1" />
 				) : running ? (
 					<LiveDemo
 						key={current.id}
 						id={demo.id}
 						name={current.name}
-						size={demo.size}
+						width={demo.width}
 						path={shown.path}
 						visit={visits}
 						onLocation={(href) => hear(demo.id, { location: href })}

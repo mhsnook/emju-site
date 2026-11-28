@@ -7,7 +7,7 @@ export default {
 		published: '2517b4216ec47feb1f40527e37f65820a9cacc73',
 		proposed: '2517b4216ec47feb1f40527e37f65820a9cacc73',
 	},
-	size: { width: 1280, height: 800 },
+	width: 1280,
 	build: {
 		entry: 'src/entry.tsx',
 		boot: 'src/jitless.ts',

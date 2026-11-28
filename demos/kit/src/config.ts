@@ -16,8 +16,8 @@ export type DemoConfig = {
 	install?: string[]
 	/** Commands to run in the checkout after installing, e.g. `["pnpm", "build"]`. */
 	prepare?: string[][]
-	/** The width and height the app lays out at. The window scales it to fit. */
-	size: { width: number; height: number }
+	/** The width the app lays out at. The window scales it to fit, and the app takes the height left. */
+	width: number
 	/** Paths are relative to the demo folder unless noted. Absent for a demo whose frame is not a Vite build. */
 	build?: {
 		entry: string

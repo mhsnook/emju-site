@@ -8,6 +8,8 @@ import { createRoot } from 'react-dom/client'
 
 import { dataset } from './dataset.ts'
 import { room } from './db.ts'
+// oxlint-disable-next-line import/no-unassigned-import -- registers its answers with the frame
+import './endpoints.ts'
 
 room.load(dataset)
 const history = createMemoryHistory({ initialEntries: [frame.path] })

@@ -51,7 +51,7 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
 
 - `demos/kit/` is the `@emju/demo-kit` workspace package: the CLI (`pnpm demos build`), the
   runtime inside each frame (`/frame`), and the page's side of it (`/host`).
-- Each app is a folder `demos/<app>/`. `demo.ts` holds its pins, size, stand-ins and frame
+- Each app is a folder `demos/<app>/`. `demo.ts` holds its pins, width, stand-ins and frame
   settings. `src/` is compiled against the upstream checkout, so it is left out of this site's
   typecheck; its bare imports resolve from upstream's `node_modules`.
 - `pnpm dev` and `pnpm build` run `pnpm demos build` first. The first run clones each pinned

@@ -6,7 +6,7 @@ import { demosPage } from '#/content/demos'
 type Props = {
 	id: string
 	name: string
-	size: { width: number; height: number }
+	width: number
 	path?: string
 	/** Goes up on every view click, so clicking the view already shown brings the app back to it. */
 	visit: number
@@ -19,7 +19,7 @@ type Props = {
  * window. Changing `path` moves the app's router without reloading it, so what a visitor did in
  * one view is still there in the next.
  */
-export function LiveDemo({ id, name, size, path, visit, onLocation, onBlocked }: Props) {
+export function LiveDemo({ id, name, width, path, visit, onLocation, onBlocked }: Props) {
 	const stage = useRef<HTMLDivElement>(null)
 	const frame = useRef<HTMLIFrameElement>(null)
 	const [src] = useState(() => frameUrl(id, { path }))
@@ -32,7 +32,7 @@ export function LiveDemo({ id, name, size, path, visit, onLocation, onBlocked }:
 		else if (message.type === 'blocked') onBlocked(message.what)
 	})
 
-	useEffect(() => fit(stage.current!, frame.current!, size), [size])
+	useEffect(() => fit(stage.current!, frame.current!, width), [width])
 	useEffect(() => listen(frame.current!, heard), [])
 
 	useEffect(() => {
@@ -61,8 +61,7 @@ export function LiveDemo({ id, name, size, path, visit, onLocation, onBlocked }:
 		<div
 			ref={stage}
 			data-testid="demo-stage"
-			className="bg-base-200 relative overflow-hidden"
-			style={{ aspectRatio: `${size.width} / ${size.height}` }}
+			className="bg-base-200 relative min-h-0 flex-1 overflow-hidden"
 		>
 			<iframe
 				ref={frame}

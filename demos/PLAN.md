@@ -228,6 +228,10 @@ one address, and it opens the page scrolled to the window with that app and view
 - `pnpm demos record harness` records the four stages in about four minutes; set
   `DEMOS_CHROMIUM` when Playwright's own Chromium is not installed.
 - The harness frame's "copy prompt" button writes to the clipboard from inside the frame.
+- A live demo's window fills the screen below the sticky header. The app keeps its width and
+  takes the height left, so there is no fixed logical height any more.
+- Sporelight's name change (`POST /api/me/name`) is answered in the tab with upstream's
+  `displayNameSchema` and the same `people` update the server makes.
 
 ## Not verified
 

@@ -17,25 +17,26 @@ export function frameUrl(id: string, params: Record<string, string | undefined> 
 }
 
 /**
- * Lays the frame out at the app's own size and scales it to the stage's width, so a narrow page
- * never tips the app into its phone layout. Reports the scale so the caller can give up below some size.
+ * Lays the frame out at the app's own width and scales it to the stage's width, so a narrow page
+ * never tips the app into its phone layout. The app gets whatever height fills the stage at that
+ * scale. Reports the scale so the caller can give up below some size.
  */
 export function fit(
 	stage: HTMLElement,
 	frame: HTMLIFrameElement,
-	size: { width: number; height: number },
+	width: number,
 	onScale?: (scale: number) => void
 ) {
 	Object.assign(frame.style, {
 		position: 'absolute',
 		top: '0',
 		left: '0',
-		width: `${size.width}px`,
-		height: `${size.height}px`,
+		width: `${width}px`,
 		transformOrigin: '0 0',
 	})
 	const apply = () => {
-		const scale = stage.clientWidth / size.width
+		const scale = stage.clientWidth / width
+		frame.style.height = `${stage.clientHeight / scale}px`
 		frame.style.transform = `scale(${scale})`
 		onScale?.(scale)
 	}
