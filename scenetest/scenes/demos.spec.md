@@ -35,10 +35,10 @@ visitor:
 
 - openTo /demos
 - wait 1000
-- click demo-word sunlo
+- click demo-word rsvp-reader
 - see demo-illustration
 - seeText An illustration
-- seeText Phrases asked for by learners
+- seeText One word at a time
 - see demo-contact-link
 - click demo-tab sporelight
 - see demo-frame
