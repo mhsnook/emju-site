@@ -6,9 +6,9 @@
 		"#/*": "./src/*"
 	},
 	"scripts": {
-		"dev": "vite dev --port 3000",
+		"dev": "pnpm demos build && vite dev --port 3000",
 		"generate-routes": "tsr generate",
-		"build": "vite build",
+		"build": "pnpm demos build && vite build",
 		"preview": "vite preview",
 		"start": "vite dev --port 3000",
 		"test": "vitest run",
@@ -18,13 +18,14 @@
 		"lint": "oxlint",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit && tsc -p demos/kit",
 		"cf-types": "wrangler types",
 		"postinstall": "wrangler types",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "wrangler d1 migrations apply emju-db --local",
 		"db:migrate:prod": "wrangler d1 migrations apply emju-db --remote",
-		"deploy": "pnpm run build && wrangler deploy"
+		"deploy": "pnpm run build && wrangler deploy",
+		"demos": "node demos/kit/src/cli.ts"
 	},
 	"dependencies": {
 		"@cloudflare/vite-plugin": "^1.40.0",
@@ -47,6 +48,7 @@
 		"tailwindcss": "^4.3.0"
 	},
 	"devDependencies": {
+		"@emju/demo-kit": "workspace:*",
 		"@scenetest/checks-react": "^0.10.0",
 		"@scenetest/scenes": "^0.10.0",
 		"@scenetest/vite-plugin": "^0.10.0",

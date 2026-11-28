@@ -1,0 +1,15 @@
+{
+	"name": "@emju/demo-kit",
+	"private": true,
+	"description": "Builds EMJU's demos from pinned upstream checkouts, and the runtime that holds each one in its frame.",
+	"bin": {
+		"demos": "./src/cli.ts"
+	},
+	"type": "module",
+	"exports": {
+		"./config": "./src/config.ts",
+		"./messages": "./src/messages.ts",
+		"./frame": "./src/frame/index.ts",
+		"./host": "./src/host/index.ts"
+	}
+}

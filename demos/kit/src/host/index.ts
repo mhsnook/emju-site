@@ -1,0 +1,62 @@
+/**
+ * The page's side of a demo frame: keep it scaled to the window, and talk to it.
+ */
+import { unwrap, wrap, type FrameMessage, type HostMessage } from '../messages.ts'
+
+export type { FrameMessage, HostMessage }
+
+export const frameSandbox =
+	'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'
+
+/** The address of a demo's frame document. */
+export function frameUrl(id: string, params: Record<string, string | undefined> = {}) {
+	const search = new URLSearchParams(
+		Object.entries(params).filter((e): e is [string, string] => e[1] !== undefined)
+	).toString()
+	return `/demo/${id}/frame.html${search ? `?${search}` : ''}`
+}
+
+/**
+ * Lays the frame out at the app's own size and scales it to the stage's width, so a narrow page
+ * never tips the app into its phone layout. Reports the scale so the caller can give up below some size.
+ */
+export function fit(
+	stage: HTMLElement,
+	frame: HTMLIFrameElement,
+	size: { width: number; height: number },
+	onScale?: (scale: number) => void
+) {
+	Object.assign(frame.style, {
+		position: 'absolute',
+		top: '0',
+		left: '0',
+		width: `${size.width}px`,
+		height: `${size.height}px`,
+		transformOrigin: '0 0',
+	})
+	stage.style.aspectRatio = `${size.width} / ${size.height}`
+	const apply = () => {
+		const scale = stage.clientWidth / size.width
+		frame.style.transform = `scale(${scale})`
+		onScale?.(scale)
+	}
+	const observer = new ResizeObserver(apply)
+	observer.observe(stage)
+	apply()
+	return () => observer.disconnect()
+}
+
+/** Messages from this frame only. */
+export function listen(frame: HTMLIFrameElement, fn: (message: FrameMessage) => void) {
+	const onMessage = (e: MessageEvent) => {
+		if (e.origin !== location.origin || e.source !== frame.contentWindow) return
+		const message = unwrap<FrameMessage>(e.data)
+		if (message) fn(message)
+	}
+	window.addEventListener('message', onMessage)
+	return () => window.removeEventListener('message', onMessage)
+}
+
+export function send(frame: HTMLIFrameElement, message: HostMessage) {
+	frame.contentWindow?.postMessage(wrap(message), location.origin)
+}

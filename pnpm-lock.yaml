@@ -63,6 +63,9 @@ importers:
         specifier: ^4.3.0
         version: 4.3.0
     devDependencies:
+      '@emju/demo-kit':
+        specifier: workspace:*
+        version: link:demos/kit
       '@scenetest/checks-react':
         specifier: ^0.10.0
         version: 0.10.0(react@19.2.7)
@@ -130,6 +133,8 @@ importers:
       playwright-core:
         specifier: 1.56.1
         version: 1.56.1
+
+  demos/kit: {}
 
 packages:
 

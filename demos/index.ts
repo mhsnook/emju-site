@@ -1,0 +1,6 @@
+import sporelight from './sporelight/demo.ts'
+
+/** Every demo folder. The site reads `id` and `size`; the kit's CLI reads the rest. */
+export const demos = { sporelight }
+
+export type DemoId = keyof typeof demos
