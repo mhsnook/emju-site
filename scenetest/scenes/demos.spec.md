@@ -23,11 +23,11 @@ visitor:
 - see demo-window
 - see demo-frame
 - see demo-address
-- seeText sporelight/news/review
+- seeText sporelight.emju.in/news/review
 - wait 1500
 - click demo-view 2
 - seeText What a reader sees
-- seeText sporelight/q/health-bill
+- seeText sporelight.emju.in/q/health-bill
 
 # visitor can pick an app that is not live yet and see its illustration
 
@@ -42,3 +42,12 @@ visitor:
 - see demo-contact-link
 - click demo-tab sporelight
 - see demo-frame
+
+# a shared link opens the page at that app and view
+
+visitor:
+
+- openTo /demos/sporelight/2
+- see demo-window
+- seeText What a reader sees
+- seeText sporelight.emju.in/q/health-bill

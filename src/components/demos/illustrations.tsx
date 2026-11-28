@@ -243,9 +243,9 @@ function Pomoduo() {
 
 const drawings: Record<DemoCopy['id'], () => React.JSX.Element> = {
 	sporelight: Sporelight,
-	hch: Harness,
+	harness: Harness,
 	scenetest: Scenetest,
 	sunlo: Sunlo,
-	rsvp: Rsvp,
+	'rsvp-reader': Rsvp,
 	pomoduo: Pomoduo,
 }

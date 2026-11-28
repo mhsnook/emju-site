@@ -11,7 +11,7 @@ export type DemoView = {
 }
 
 export type DemoCopy = {
-	id: 'sporelight' | 'hch' | 'scenetest' | 'sunlo' | 'rsvp' | 'pomoduo'
+	id: 'sporelight' | 'harness' | 'scenetest' | 'sunlo' | 'rsvp-reader' | 'pomoduo'
 	name: string
 	/** How the app is named in the sentence, and what follows it there. */
 	word: string
@@ -50,7 +50,7 @@ export const demoCopy: DemoCopy[] = [
 		word: 'Sporelight',
 		after: ', ',
 		status: 'Live, growing',
-		host: 'sporelight',
+		host: 'sporelight.emju.in',
 		line: 'A tracker for where decision-makers stand on open questions. Models read the news; people decide what it means.',
 		about: 'Every claim on the record shows who made it: an agent, a reader or an editor. Sporelight is built so anyone can run their own instance, with their own rules for what to trust, and draw on what partners’ instances have already established.',
 		shows: ['human-in-the-loop AI', 'federated trust', 'research tooling', 'MCP'],
@@ -78,10 +78,13 @@ export const demoCopy: DemoCopy[] = [
 				text: 'If you want AI-driven research with people firmly in the loop, or a shared record of truth across partner organisations, this is our working model for it.',
 			},
 		],
-		links: [{ label: 'Source code', href: 'https://github.com/mhsnook/sporelight' }],
+		links: [
+			{ label: 'Open the app', href: 'https://sporelight.emju.in' },
+			{ label: 'Source code', href: 'https://github.com/mhsnook/sporelight' },
+		],
 	},
 	{
-		id: 'hch',
+		id: 'harness',
 		name: 'HTTP contract harness',
 		word: 'a harness for moving websites',
 		after: ', ',
@@ -162,7 +165,7 @@ export const demoCopy: DemoCopy[] = [
 		links: [{ label: 'Open the app', href: 'https://sunlo.app' }],
 	},
 	{
-		id: 'rsvp',
+		id: 'rsvp-reader',
 		name: 'RSVP reader',
 		word: 'a reader that studies its reader',
 		after: ' and ',
@@ -195,7 +198,7 @@ export const demoCopy: DemoCopy[] = [
 		word: 'Pomoduo',
 		after: '.',
 		status: 'Live',
-		host: 'pomoduo',
+		host: 'pomoduo.emju.in',
 		line: 'A pomodoro timer for working alongside friends, with one shared clock and a dance break.',
 		about: 'Anyone in the session can start, pause or skip the clock, and everyone’s timer and music move together. On break you vote for dance music or a quick call; when the break ends, the call cuts and the work track picks up again.',
 		shows: ['delight', 'multiplayer', 'audio calls', 'realtime sync'],
@@ -215,6 +218,9 @@ export const demoCopy: DemoCopy[] = [
 				text: 'Want your organisation to have its own productivity and teamwork tools? This is the kind of small, live, pleasant software we make.',
 			},
 		],
-		links: [{ label: 'Source code', href: 'https://github.com/mhsnook/pomoduo' }],
+		links: [
+			{ label: 'Open the app', href: 'https://pomoduo.emju.in' },
+			{ label: 'Source code', href: 'https://github.com/mhsnook/pomoduo' },
+		],
 	},
 ]
