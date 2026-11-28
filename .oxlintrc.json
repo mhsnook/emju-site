@@ -19,7 +19,6 @@
 		".wrangler",
 		"scenetest-reports",
 		"worker-configuration.d.ts",
-		"demos/spikes",
 		"demos/design"
 	]
 }

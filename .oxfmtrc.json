@@ -17,7 +17,6 @@
 		"src/routeTree.gen.ts",
 		"drizzle/**",
 		"scenetest/.reports/**",
-		"demos/spikes/**",
 		"demos/design/**"
 	]
 }

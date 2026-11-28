@@ -9,11 +9,15 @@ export const frameSandbox =
 	'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'
 
 /** The address of a demo's frame document. */
-export function frameUrl(id: string, params: Record<string, string | undefined> = {}) {
+export function frameUrl(
+	id: string,
+	params: Record<string, string | undefined> = {},
+	document = 'frame'
+) {
 	const search = new URLSearchParams(
 		Object.entries(params).filter((e): e is [string, string] => e[1] !== undefined)
 	).toString()
-	return `/demo/${id}/frame.html${search ? `?${search}` : ''}`
+	return `/demo/${id}/${document}.html${search ? `?${search}` : ''}`
 }
 
 /**

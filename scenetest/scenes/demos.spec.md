@@ -35,10 +35,10 @@ visitor:
 
 - openTo /demos
 - wait 1000
-- click demo-word pomoduo
+- click demo-word sunlo
 - see demo-illustration
 - seeText An illustration
-- seeText One shared clock for everyone in the room
+- seeText Phrases asked for by learners
 - see demo-contact-link
 - click demo-tab sporelight
 - see demo-frame
@@ -64,3 +64,15 @@ visitor:
 - wait 1000
 - click demo-view 1
 - seeText Measure what every route of the old site does today
+
+# visitor sees two members' Pomoduo screens sharing one session
+
+visitor:
+
+- openTo /demos?demo=pomoduo
+- see demo-frame #1
+- see demo-frame #2
+- seeText Sam’s screen
+- seeText Esha’s screen
+- seeText pomoduo.emju.in/s/demo
+- see demo-variant

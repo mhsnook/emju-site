@@ -53,13 +53,18 @@ if ('serviceWorker' in navigator) {
 	Object.defineProperty(navigator, 'serviceWorker', { configurable: true, get: () => undefined })
 }
 
+const network = window.fetch.bind(window)
+const matches = (url: string, prefixes?: string[]) => !!prefixes?.some((p) => url.startsWith(p))
+
 window.fetch = async (input, init) => {
 	const request = new Request(input, init)
+	if (matches(request.url, config.pass)) return network(request)
 	for (const answer of answers) {
 		const response = await answer(request.clone())
 		if (response) return response
 	}
-	report(`${request.method} ${new URL(request.url).pathname}`)
+	if (!matches(request.url, config.quiet))
+		report(`${request.method} ${new URL(request.url).pathname}`)
 	return json(503, { error: config.refusal ?? 'Not available in the demo.' })
 }
 

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { frameDocuments } from './build.ts'
 import type { DemoConfig } from './config.ts'
 import { siteDir } from './paths.ts'
 import { policy } from './policy.ts'
@@ -15,12 +16,14 @@ const end = '# demos: end'
  */
 export function writeHeaders(demos: DemoConfig[]) {
 	const path = join(siteDir, 'public/_headers')
-	const rules = demos.map((demo) =>
-		[
-			`/demo/${demo.id}/*`,
-			`  Content-Security-Policy: ${policy(demo.frame)}; frame-ancestors 'self'`,
-			`  X-Content-Type-Options: nosniff`,
-		].join('\n')
+	const rules = demos.flatMap((demo) =>
+		(demo.page ? ([['frame', demo.frame]] as const) : frameDocuments(demo)).map(([name, frame]) =>
+			[
+				`/demo/${demo.id}/${name}.html`,
+				`  Content-Security-Policy: ${policy(frame)}; frame-ancestors 'self'`,
+				`  X-Content-Type-Options: nosniff`,
+			].join('\n')
+		)
 	)
 	const block = [start, ...rules, end].join('\n\n')
 	const before = existsSync(path) ? readFileSync(path, 'utf8') : ''
