@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DemosRouteImport } from './routes/demos'
 import { Route as projectsPomodanceIndexRouteImport } from './routes/(projects)/pomodance/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemosRoute = DemosRouteImport.update({
+  id: '/demos',
+  path: '/demos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const projectsPomodanceIndexRoute = projectsPomodanceIndexRouteImport.update({
   id: '/(projects)/pomodance/',
   path: '/pomodance/',
@@ -32,30 +38,34 @@ const projectsPomodanceIndexRoute = projectsPomodanceIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/demos': typeof DemosRoute
   '/pomodance/': typeof projectsPomodanceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/demos': typeof DemosRoute
   '/pomodance': typeof projectsPomodanceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/demos': typeof DemosRoute
   '/(projects)/pomodance/': typeof projectsPomodanceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contact' | '/pomodance/'
+  fullPaths: '/' | '/contact' | '/demos' | '/pomodance/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contact' | '/pomodance'
-  id: '__root__' | '/' | '/contact' | '/(projects)/pomodance/'
+  to: '/' | '/contact' | '/demos' | '/pomodance'
+  id: '__root__' | '/' | '/contact' | '/demos' | '/(projects)/pomodance/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactRoute: typeof ContactRoute
+  DemosRoute: typeof DemosRoute
   projectsPomodanceIndexRoute: typeof projectsPomodanceIndexRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demos': {
+      id: '/demos'
+      path: '/demos'
+      fullPath: '/demos'
+      preLoaderRoute: typeof DemosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(projects)/pomodance/': {
       id: '/(projects)/pomodance/'
       path: '/pomodance'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactRoute: ContactRoute,
+  DemosRoute: DemosRoute,
   projectsPomodanceIndexRoute: projectsPomodanceIndexRoute,
 }
 export const routeTree = rootRouteImport

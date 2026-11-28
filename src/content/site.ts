@@ -159,6 +159,7 @@ export const nav = [
 	{ label: 'Services', href: '/#services' },
 	{ label: 'Approach', href: '/#approach' },
 	{ label: 'Projects', href: '/#projects' },
+	{ label: 'Demos', href: '/demos' },
 	{ label: 'Project Ideas', href: '/#potentials' },
 	{ label: 'Contact', href: '/contact' },
 ] as const

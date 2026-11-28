@@ -31,6 +31,13 @@ export function Header() {
 							</li>
 						))*/}
 					</ul>
+					<Link
+						to="/demos"
+						data-testid="header-demos-link"
+						className="rounded-field text-base-content/70 hover:bg-base-200 hover:text-base-content [&.active]:text-base-content [&.active]:decoration-primary px-3 py-2 text-sm transition-colors [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-6"
+					>
+						Demos
+					</Link>
 					<Link to="/contact" data-testid="header-contact-link" className="btn btn-primary">
 						Get in touch
 					</Link>

@@ -1,0 +1,44 @@
+<!--
+  The demos page: the sentence picks an app, the views bar picks a screen of it. What happens
+  inside a live demo's frame is checked by the demos kit, not here.
+  Needs `pnpm dev`, which builds the demos first.
+-->
+
+# visitor can open the demos page from the header
+
+visitor:
+
+- openTo /
+- click header-demos-link
+- see demos-page
+- see demo-picker
+- see demo-window
+- seeText Lately we’ve been making
+
+# visitor sees Sporelight running, and can switch its view
+
+visitor:
+
+- openTo /demos
+- see demo-window
+- see demo-frame
+- see demo-address
+- seeText sporelight/news/review
+- wait 1500
+- click demo-view 2
+- seeText What a reader sees
+- seeText sporelight/q/health-bill
+
+# visitor can pick an app that is not live yet and see its illustration
+
+visitor:
+
+- openTo /demos
+- wait 1000
+- click demo-word pomoduo
+- see demo-illustration
+- seeText An illustration
+- seeText One shared clock for everyone in the room
+- see demo-contact-link
+- click demo-tab sporelight
+- see demo-frame

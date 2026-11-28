@@ -24,6 +24,9 @@ export function Footer() {
 						<a href="/#projects" className="text-base-content/70 hover:text-base-content">
 							Projects
 						</a>
+						<Link to="/demos" className="text-base-content/70 hover:text-base-content">
+							Demos
+						</Link>
 						<a href="/#potentials" className="text-base-content/70 hover:text-base-content">
 							Project ideas
 						</a>

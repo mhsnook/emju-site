@@ -122,8 +122,11 @@ Commits are the ones the spikes ran against.
   changes, so a switchable session should flow through; unrun). Leaving screens out of the build
   and splitting by route (the router plugin has both; unrun). Modals. The bundle is the whole
   tree, 282 KB gzipped.
-- **Check before using it:** the design's second view is "Trust & partners". Nobody has checked
-  that this screen exists in Sporelight.
+- **Checked:** Sporelight has no "Trust & partners" screen at `2517b42`, only a "sent in by a
+  partner" label, so that view is dropped. The second view is a question page (`/q/health-bill`).
+- **Found while building:** the spike's dataset never showed a published reading on the public
+  pages. Its acts had no date, and Sporelight counts no act without one; its proposal was an
+  unread `news_search` lead. The dataset now uses dated acts, a `model` proposal and passages.
 
 ### HTTP contract harness (`33edfb8`): build now
 
@@ -211,9 +214,17 @@ Show its EMJU-skin illustration from the design, with its links.
 Still to settle with the owner: whether each app gets its own address (`/demos/sporelight`,
 with the view in a search parameter). The planning session recommended it and got no answer.
 
+## Verified while building (headless Chromium only)
+
+- `allow-popups` is needed: without it Chromium blocks a frame's link from opening a new tab.
+  The frame has `allow-popups allow-popups-to-escape-sandbox`, and the runtime opens outside
+  links in a new tab itself.
+- Workers serve `public/_headers` on the frame route (checked under `vite preview`), once
+  `assets.html_handling` is `none`.
+- Split by route with upstream's own router plugin, Sporelight's review queue loads 24 chunks.
+
 ## Not verified
 
 - Anything in Firefox or Safari.
 - The theme morph on the harness's and Pomoduo's tokens.
-- Whether `sandbox` needs `allow-popups` for links that open a new tab.
 - How large the demo bundles are once split by route.
