@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 
-import { play, ScriptFailed, selector } from './script'
+import { find, play, ScriptFailed } from './script'
 
 function stage(html: string) {
 	const root = document.createElement('div')
@@ -10,10 +10,25 @@ function stage(html: string) {
 	return root
 }
 
-describe('selector', () => {
-	it('reads a test id, and a key after a space', () => {
-		expect(selector('demo-view')).toBe('[data-testid="demo-view"]')
-		expect(selector('demo-view 2')).toBe('[data-testid="demo-view"][data-key="2"]')
+describe('find', () => {
+	const root = stage(`
+		<div data-testid="row" data-key="a"><button data-testid="go">A</button></div>
+		<div data-testid="row" data-key="b"><button data-testid="go">B</button></div>
+		<button aria-label="Close">x</button>
+	`)
+
+	it('finds by test id or aria label', () => {
+		expect(find(root, 'go')?.textContent).toBe('A')
+		expect(find(root, 'Close')?.textContent).toBe('x')
+	})
+
+	it('narrows by key, then searches inside', () => {
+		expect(find(root, 'row b')?.getAttribute('data-key')).toBe('b')
+		expect(find(root, 'row b go')?.textContent).toBe('B')
+	})
+
+	it('finds nothing for a key no element has', () => {
+		expect(find(root, 'row c go')).toBeUndefined()
 	})
 })
 

@@ -1,7 +1,12 @@
 /**
  * A vignette's script: the steps a scene would take, as data. The verbs and targets are
  * Scenetest's (`click demo-view 2` is `{ click: 'demo-view 2' }`), so a script can move to a
- * real scene player later. A target is a `data-testid`, optionally followed by a `data-key`.
+ * real scene player later.
+ *
+ * A target follows Scenetest's selector grammar, cut down: each word is a `data-testid` or an
+ * `aria-label`, searched for inside the previous match. A word that is the `data-key` of the
+ * element just matched narrows to that element instead, so `library-result sonja-rila
+ * library-bookmark` is the bookmark button inside the result whose key is `sonja-rila`.
  */
 export type Step =
 	| { see: string }
@@ -26,9 +31,21 @@ export type PlayOptions = {
 
 export class ScriptFailed extends Error {}
 
-export function selector(target: string) {
-	const [testid, key] = target.split(' ')
-	return `[data-testid="${testid}"]${key ? `[data-key="${key}"]` : ''}`
+export function find(root: Element, target: string): HTMLElement | undefined {
+	const words = target.trim().split(/\s+/)
+	let scope: Element[] = [root]
+	for (let i = 0; i < words.length; i++) {
+		const css = `[data-testid="${words[i]}"], [aria-label="${words[i]}"]`
+		let found = scope.flatMap((el) => [...el.querySelectorAll(css)])
+		const keyed = found.filter((el) => el.getAttribute('data-key') === words[i + 1])
+		if (i + 1 < words.length && keyed.length) {
+			found = keyed
+			i++
+		}
+		if (!found.length) return undefined
+		scope = found
+	}
+	return scope[0] as HTMLElement
 }
 
 const sleep = (ms: number, signal: AbortSignal) =>
@@ -46,13 +63,13 @@ const sleep = (ms: number, signal: AbortSignal) =>
 	})
 
 async function waitFor<T>(
-	find: () => T | null | undefined,
+	look: () => T | null | undefined,
 	what: string,
 	{ signal, timeout = 3000 }: PlayOptions
 ): Promise<T> {
 	const until = Date.now() + timeout
 	for (;;) {
-		const found = find()
+		const found = look()
 		if (found) return found
 		if (Date.now() > until) throw new ScriptFailed(`Did not see ${what}`)
 		await sleep(50, signal)
@@ -60,7 +77,7 @@ async function waitFor<T>(
 }
 
 const element = (root: HTMLElement, target: string, options: PlayOptions) =>
-	waitFor(() => root.querySelector<HTMLElement>(selector(target)), target, options)
+	waitFor(() => find(root, target), target, options)
 
 /** Sets a field's value the way typing does, so React's `onChange` hears it. */
 function setValue(field: HTMLInputElement | HTMLTextAreaElement, value: string) {

@@ -177,8 +177,8 @@ export const demoCopy: DemoCopy[] = [
 		shows: ['pedagogy', 'spaced repetition', 'community content', 'realtime'],
 		views: [
 			{
-				label: 'A phrase',
-				caption: 'Phrases asked for by learners and answered by native speakers.',
+				label: 'Library and review',
+				caption: 'Pick phrases in the library, and they come up in your next review.',
 			},
 		],
 		ways: [

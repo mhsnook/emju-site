@@ -2,6 +2,7 @@
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 
 @import 'tailwindcss';
+@import './components/demos/vignettes/vignettes.css';
 @import './components/demos/vignettes/sunlo/skin.css';
 
 @plugin '@tailwindcss/typography';

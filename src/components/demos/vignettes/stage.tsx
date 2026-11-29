@@ -105,7 +105,7 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 			{pointer && (
 				<span
 					aria-hidden
-					className="pointer-events-none absolute z-20 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-black/25 shadow-md transition-[left,top,scale] duration-500 ease-out"
+					className="pointer-events-none absolute z-20 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-neutral-800/45 shadow-[0_0_0_1px_rgba(0,0,0,0.35),0_2px_6px_rgba(0,0,0,0.3)] transition-[left,top,scale] duration-500 ease-out"
 					style={{ left: pointer.x, top: pointer.y, scale: pointer.pressed ? 0.7 : 1 }}
 				/>
 			)}

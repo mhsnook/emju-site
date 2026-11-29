@@ -1,22 +1,19 @@
 // Upstream: mhsnook/sunlo src/components/review/review-single-card.tsx @ 7090fcbc0e32fbe0dc8cff922132cbce63059874
 // Upstream: mhsnook/sunlo src/routes/themes.index.lazy.tsx @ 7090fcbc0e32fbe0dc8cff922132cbce63059874
-// Upstream: mhsnook/sunlo src/components/ui/card-like.tsx @ 7090fcbc0e32fbe0dc8cff922132cbce63059874
-// Upstream: mhsnook/sunlo src/components/ui/button.tsx @ 7090fcbc0e32fbe0dc8cff922132cbce63059874
-// Upstream: mhsnook/sunlo src/components/ui/badge.tsx @ 7090fcbc0e32fbe0dc8cff922132cbce63059874
 import { Lightbulb, MoreVertical } from 'lucide-react'
 import { useState, type CSSProperties, type MouseEvent } from 'react'
 
+import { lang, type Phrase } from './content'
 import { playReviewSound, type Score } from './review-sounds'
+import { badge, badgeLang, badgeOutline, button, cx, flashcard, iconSize, solid } from './ui'
 
-const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
-
-const button =
-	'border border-transparent shadow inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-sl-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sl-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer disabled:cursor-default transition-opacity [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0'
-const solid = 'bg-sl-primary-700 text-sl-paper hover:bg-sl-primary-800'
-const badge =
-	'rounded inline-flex items-center border shadow-xs inset-shadow-xs px-2.5 py-0.5 text-xs gap-1.5 h-6 [&>svg]:h-4 [&>svg]:w-4'
-
-const choices: { score: Score; label: string; interval: string; cls: string; coin: string }[] = [
+export const choices: {
+	score: Score
+	label: string
+	interval: string
+	cls: string
+	coin: string
+}[] = [
 	{
 		score: 1,
 		label: 'Again',
@@ -47,15 +44,14 @@ const choices: { score: Score; label: string; interval: string; cls: string; coi
 	},
 ]
 
-export type ReviewCardContent = {
-	phrase: string
-	translations: string[]
-	/** The language code on each translation's badge, and the hue Sunlo gives it. */
-	lang: { code: string; hue: number }
-}
-
-/** One flashcard mid-review: reveal the translations, then grade it. */
-export function ReviewCard({ phrase, translations, lang }: ReviewCardContent) {
+/** One flashcard mid-review: reveal the translation, then grade it. */
+export function ReviewCard({
+	phrase,
+	onGrade,
+}: {
+	phrase: Phrase
+	onGrade?: (score: Score) => void
+}) {
 	const [revealed, setRevealed] = useState(false)
 	const [coin, setCoin] = useState<{ score: Score; id: number }>()
 
@@ -63,30 +59,33 @@ export function ReviewCard({ phrase, translations, lang }: ReviewCardContent) {
 		// A scripted click is not trusted; only a visitor's own click makes a sound.
 		if (event.isTrusted) playReviewSound(score)
 		setCoin({ score, id: Date.now() })
+		onGrade?.(score)
 	}
 
 	return (
-		<div data-testid="sunlo-review-card" className="flex h-full flex-col gap-2">
-			<div className="bg-sl-card text-sl-neutral-900 border-sl-primary rounded-sl flex w-full flex-1 flex-col border border-s-4 border-e-0 border-t-0 border-b-0 shadow-[7px_7px_12px_-3px_rgba(0,0,0,0.36)]">
+		<div
+			data-testid="sunlo-review-card"
+			data-key={phrase.id}
+			className="flex h-full flex-col gap-2"
+		>
+			<div className={cx(flashcard, 'flex w-full flex-1 flex-col')}>
 				<div className="relative flex flex-1 flex-col items-center justify-center gap-4 p-6 pt-0">
 					<span
 						aria-hidden
 						className={cx(
 							button,
-							'text-sl-neutral-600 absolute end-4 top-4 size-8 rounded-xl opacity-50 shadow'
+							iconSize,
+							'text-sl-neutral-600 absolute end-4 top-4 opacity-50'
 						)}
 					>
 						<MoreVertical />
 					</span>
-					<span
-						className={cx(
-							badge,
-							'text-sl-primary-foresoft border-sl-neutral-200 bg-sl-neutral-50 absolute start-4 top-4 gap-1'
-						)}
-					>
+					<span className={cx(badge, badgeOutline, 'absolute start-4 top-4 gap-1')}>
 						Recognition <Lightbulb className="size-3" />
 					</span>
-					<div className="pt-16 text-center text-2xl font-bold">&ldquo;{phrase}&rdquo;</div>
+					<div className="pt-16 text-center text-2xl font-bold">
+						&ldquo;{phrase.text}&rdquo;
+					</div>
 					<div className="bg-sl-primary-300 h-px w-full shrink-0" />
 					<div
 						data-testid="sunlo-translations"
@@ -99,20 +98,15 @@ export function ReviewCard({ phrase, translations, lang }: ReviewCardContent) {
 						<h3 className="text-sl-muted-foreground text-center text-sm font-medium tracking-wide uppercase">
 							Translations
 						</h3>
-						{translations.map((t) => (
-							<div key={t} className="flex items-center justify-center gap-2">
-								<span
-									style={{ '--hue': lang.hue } as CSSProperties}
-									className={cx(
-										badge,
-										'bg-sl-primary-200 text-sl-primary-950 border-sl-primary-200 w-fit items-end font-mono font-bold tracking-wider uppercase'
-									)}
-								>
-									{lang.code}
-								</span>
-								<div className="text-lg">{t}</div>
-							</div>
-						))}
+						<div className="flex items-center justify-center gap-2">
+							<span
+								style={{ '--hue': lang.hue } as CSSProperties}
+								className={cx(badge, badgeLang)}
+							>
+								eng
+							</span>
+							<div className="text-lg">{phrase.translation}</div>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -135,6 +129,7 @@ export function ReviewCard({ phrase, translations, lang }: ReviewCardContent) {
 								<button
 									type="button"
 									data-testid={`rating-${c.label.toLowerCase()}-button`}
+									disabled={!!coin}
 									onClick={grade(c.score)}
 									className={cx(
 										button,
