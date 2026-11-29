@@ -20,6 +20,10 @@ contact (`/contact`), plus standalone microprojects under `(projects)` — curre
   (Instrument Sans) for labels/nav/buttons. Body text defaults to Atkinson Hyperlegible.
 - **Styling:** Tailwind v4 + daisyUI v5. The theme (`emju` / `emju-dark`) is defined in
   `src/styles.css`. Prefer daisyUI semantic colors (`primary`, `base-100`, `neutral`, …).
+- **Feature flags** come from Cloudflare Flagship through `getFlags()` in
+  `src/server/flags.ts`, loaded once by the root route; components read them with
+  `useLoaderData({ from: '__root__' })`. Add a flag to `src/lib/flags.ts` with its default, which
+  is what tests and local dev get. Never call the `FLAGS` binding from a component.
 - **Server-only code** goes under `src/server/`. Read env via `getEnv()` (which wraps
   `cloudflare:workers`), never `process.env` at module scope. Keep DB / secrets inside
   server functions, never in loaders or components.
@@ -47,7 +51,12 @@ just `/<name>`.
 ## Demos
 
 `/demos` runs EMJU's own apps in a frame. The apps are built here from their public
-repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
+repositories at a pinned commit. [`demos/README.md`](demos/README.md) explains how it fits
+together and how to add a demo.
+
+- The `demos-page` flag (Flagship, see the README's "Feature flags") shows or hides the Demos
+  links in the header and footer; `/demos` itself is always served. It must default to on, or
+  be removed, once the page has launched.
 
 - `demos/kit/` is the `@emju/demo-kit` workspace package: the CLI (`pnpm demos build`), the
   runtime inside each frame (`/frame`), and the page's side of it (`/host`).

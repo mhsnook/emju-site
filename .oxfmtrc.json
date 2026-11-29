@@ -16,7 +16,6 @@
 		"worker-configuration.d.ts",
 		"src/routeTree.gen.ts",
 		"drizzle/**",
-		"scenetest/.reports/**",
-		"demos/design/**"
+		"scenetest/.reports/**"
 	]
 }

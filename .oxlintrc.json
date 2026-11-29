@@ -18,7 +18,6 @@
 		".output",
 		".wrangler",
 		"scenetest-reports",
-		"worker-configuration.d.ts",
-		"demos/design"
+		"worker-configuration.d.ts"
 	]
 }

@@ -3,6 +3,7 @@ import { HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack
 import { Footer } from '../components/footer'
 import { Header } from '../components/header'
 import { company } from '../content/site'
+import { getFlags } from '../server/flags'
 
 import appCss from '../styles.css?url'
 
@@ -28,6 +29,9 @@ export const Route = createRootRoute({
 			{ rel: 'stylesheet', href: appCss },
 		],
 	}),
+	// Read once per visit: a flag that changes mid-visit takes effect on the next page load.
+	loader: () => getFlags(),
+	staleTime: Infinity,
 	shellComponent: RootDocument,
 })
 

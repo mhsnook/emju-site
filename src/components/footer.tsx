@@ -1,9 +1,10 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLoaderData } from '@tanstack/react-router'
 
 import { company } from '../content/site'
 
 export function Footer() {
 	const year = new Date().getFullYear()
+	const { demosPage } = useLoaderData({ from: '__root__' })
 
 	return (
 		<footer data-testid="site-footer" className="border-base-300 bg-base-200 mt-24 border-t">
@@ -24,9 +25,15 @@ export function Footer() {
 						<a href="/#projects" className="text-base-content/70 hover:text-base-content">
 							Projects
 						</a>
-						<Link to="/demos" className="text-base-content/70 hover:text-base-content">
-							Demos
-						</Link>
+						{demosPage && (
+							<Link
+								to="/demos"
+								data-testid="footer-demos-link"
+								className="text-base-content/70 hover:text-base-content"
+							>
+								Demos
+							</Link>
+						)}
 						<a href="/#potentials" className="text-base-content/70 hover:text-base-content">
 							Project ideas
 						</a>

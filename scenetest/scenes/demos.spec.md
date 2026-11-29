@@ -4,12 +4,17 @@
   Needs `pnpm dev`, which builds the demos first.
 -->
 
-# visitor can open the demos page from the header
+# visitor can still open the demos page while it is left out of the nav
+
+<!-- The demos-page flag defaults to off, and the local flag store starts empty. -->
 
 visitor:
 
 - openTo /
-- click header-demos-link
+- see site-header
+- notSee header-demos-link
+- notSee footer-demos-link
+- openTo /demos
 - see demos-page
 - see demo-picker
 - see demo-window
