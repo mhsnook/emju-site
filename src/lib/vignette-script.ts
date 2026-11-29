@@ -35,7 +35,8 @@ export function find(root: Element, target: string): HTMLElement | undefined {
 	const words = target.trim().split(/\s+/)
 	let scope: Element[] = [root]
 	for (let i = 0; i < words.length; i++) {
-		const css = `[data-testid="${words[i]}"], [aria-label="${words[i]}"]`
+		const word = words[i].replace(/["\\]/g, '\\$&')
+		const css = `[data-testid="${word}"], [aria-label="${word}"]`
 		let found = scope.flatMap((el) => [...el.querySelectorAll(css)])
 		const keyed = found.filter((el) => el.getAttribute('data-key') === words[i + 1])
 		if (i + 1 < words.length && keyed.length) {

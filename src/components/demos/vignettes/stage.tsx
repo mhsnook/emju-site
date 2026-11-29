@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { play, type Script } from './script'
+import { play, type Script } from '#/lib/vignette-script'
 
 type Props = {
 	script: Script
@@ -14,7 +14,8 @@ type Pointer = { x: number; y: number; pressed: boolean }
 
 /**
  * Plays a vignette's script on a loop over its panel. It waits while the stage is off screen or
- * the tab is hidden, and stops for good once the visitor touches or focuses the panel, leaving it to them.
+ * the tab is hidden, and stops for good once the visitor clicks, types in or focuses the panel. Not on
+ * `pointerdown`: on a phone that fires for a finger that is only scrolling past.
  */
 export function VignetteStage({ script, rest = 2400, className = '', children }: Props) {
 	const root = useRef<HTMLDivElement>(null)
@@ -50,20 +51,32 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 						wake = resolve
 					})
 
+		const pause = (ms: number) =>
+			new Promise<void>((resolve, reject) => {
+				const id = setTimeout(resolve, ms)
+				signal.addEventListener(
+					'abort',
+					() => {
+						clearTimeout(id)
+						reject(signal.reason)
+					},
+					{ once: true }
+				)
+			})
 		const point = async (target: HTMLElement) => {
 			const box = el.getBoundingClientRect()
 			const at = target.getBoundingClientRect()
 			const x = at.left - box.left + at.width / 2
 			const y = at.top - box.top + at.height / 2
 			setPointer({ x, y, pressed: false })
-			await new Promise((r) => setTimeout(r, 650))
+			await pause(650)
 			setPointer({ x, y, pressed: true })
-			await new Promise((r) => setTimeout(r, 160))
+			await pause(160)
 			setPointer((p) => p && { ...p, pressed: false })
 		}
 
 		play(el, script, { signal, ready, point })
-			.then(() => new Promise((r) => setTimeout(r, rest)))
+			.then(() => pause(rest))
 			.then(() => {
 				if (signal.aborted) return
 				setPointer(undefined)
@@ -78,15 +91,14 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 
 		return () => {
 			abort.abort()
+			setPointer(undefined)
 			observer.disconnect()
 			document.removeEventListener('visibilitychange', check)
 		}
 	}, [script, rest, run, handed])
 
 	const takeOver = (event: { isTrusted: boolean }) => {
-		if (!event.isTrusted || handed) return
-		setHanded(true)
-		setPointer(undefined)
+		if (event.isTrusted && !handed) setHanded(true)
 	}
 
 	return (
@@ -94,7 +106,7 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 			ref={root}
 			data-testid="vignette-stage"
 			data-state={handed ? 'yours' : 'playing'}
-			onPointerDown={takeOver}
+			onClickCapture={takeOver}
 			onKeyDown={takeOver}
 			onFocus={takeOver}
 			className={`relative ${className}`}

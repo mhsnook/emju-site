@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 
-import { find, play, ScriptFailed } from './script'
+import { find, play, ScriptFailed } from './vignette-script'
 
 function stage(html: string) {
 	const root = document.createElement('div')

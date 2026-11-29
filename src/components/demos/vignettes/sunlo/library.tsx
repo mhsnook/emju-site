@@ -143,8 +143,10 @@ function TapCardToSelect({
 			)}
 		>
 			<div className="flex flex-col space-y-1.5 p-3 pb-0">
-				<h3 className="text-base leading-none font-semibold tracking-tight">{phrase.text}</h3>
-				<p className="text-sl-muted-foreground text-sm">{phrase.translation}</p>
+				<span className="block text-base leading-none font-semibold tracking-tight">
+					{phrase.text}
+				</span>
+				<span className="text-sl-muted-foreground block text-sm">{phrase.translation}</span>
 			</div>
 			<div className="flex items-center justify-end p-3 pt-2">
 				<span className={cx(badge, isSelected ? badgeDefault : badgeOutline, 'font-normal')}>

@@ -112,7 +112,7 @@ labels them "A scripted replay".
   done by hand.
 - **An app's colour names are prefixed.** Sunlo's tokens live in `sunlo/skin.css` as `sl-…`, so a
   copied `bg-primary-700` becomes `bg-sl-primary-700` and never meets daisyUI's `primary`.
-- **A script is data** (`script.ts`), in Scenetest's verbs and selector grammar: `click`, `see`,
+- **A script is data** (`src/lib/vignette-script.ts`), in Scenetest's verbs and selector grammar: `click`, `see`,
   `seeText`, `typeInto`, `wait`, with targets like `library-result sonja-rila library-bookmark`.
   `VignetteStage` plays it on a loop, waits while it is off screen, and stops for good at the
   visitor's first touch or focus. Scripted clicks are not trusted events, so a copy can tell them

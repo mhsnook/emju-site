@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 
+import type { Script } from '#/lib/vignette-script'
+
 import { Phone } from '../phone'
-import type { Script } from '../script'
 import { VignetteStage } from '../stage'
 import { phrases, startingDeck } from './content'
 import { Library, type CardState } from './library'
@@ -35,7 +36,7 @@ function Showcase() {
 	)
 	const [queue, setQueue] = useState<string[]>(startingDeck)
 	const [sent, setSent] = useState(0)
-	const grading = useRef<ReturnType<typeof setTimeout>>(undefined)
+	const grading = useRef(new Map<string, ReturnType<typeof setTimeout>>())
 
 	const add = (id: string) => {
 		setCards((c) => ({ ...c, [id]: { inDeck: true } }))
@@ -43,17 +44,23 @@ function Showcase() {
 		setSent((n) => n + 1)
 	}
 	const remove = (id: string) => {
+		clearTimeout(grading.current.get(id))
+		grading.current.delete(id)
 		setCards((c) => ({ ...c, [id]: { inDeck: false } }))
 		setQueue((q) => q.filter((x) => x !== id))
 	}
 	const grade = (id: string, score: Score) => {
 		const next = choices.find((c) => c.score === score)!.interval
-		clearTimeout(grading.current)
+		clearTimeout(grading.current.get(id))
 		// Long enough for the coin to land before the next card replaces this one.
-		grading.current = setTimeout(() => {
-			setCards((c) => ({ ...c, [id]: { inDeck: true, next } }))
-			setQueue((q) => q.filter((x) => x !== id))
-		}, 700)
+		grading.current.set(
+			id,
+			setTimeout(() => {
+				grading.current.delete(id)
+				setCards((c) => (c[id]?.inDeck ? { ...c, [id]: { inDeck: true, next } } : c))
+				setQueue((q) => q.filter((x) => x !== id))
+			}, 700)
+		)
 	}
 
 	const current = queue[0] ? byId[queue[0]] : undefined

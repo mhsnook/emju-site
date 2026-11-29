@@ -50,7 +50,10 @@ for (const repo of [...new Set(sources.map((s) => s.repo))]) {
 			'.'
 		)
 		if (!cloned.ok) throw new Error(`Could not clone ${repo}: ${cloned.err}`)
-	} else git(dir, 'fetch', '--quiet', 'origin')
+	} else {
+		const fetched = git(dir, 'fetch', '--quiet', 'origin')
+		if (!fetched.ok) throw new Error(`Could not fetch ${repo}: ${fetched.err}`)
+	}
 	const head = git(dir, 'rev-parse', '--short', 'origin/HEAD').out
 	console.log(`\n${repo} (default branch at ${head})`)
 	for (const s of sources.filter((x) => x.repo === repo)) {
