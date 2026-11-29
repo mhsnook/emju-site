@@ -150,7 +150,8 @@ export const demoCopy: DemoCopy[] = [
 		views: [
 			{
 				label: 'A scene',
-				caption: 'Several people acting at once, each with their own checks.',
+				caption:
+					'A scene written in Markdown drives the app beside it, and the app’s own checks pass as it goes.',
 			},
 		],
 		ways: [

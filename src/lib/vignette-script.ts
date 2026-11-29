@@ -27,6 +27,8 @@ export type PlayOptions = {
 	typing?: number
 	/** How long `see` and `seeText` wait before the script fails. */
 	timeout?: number
+	/** Called as each step starts, with its index, and once more with the script's length at the end. */
+	onStep?: (index: number) => void
 }
 
 export class ScriptFailed extends Error {}
@@ -88,10 +90,11 @@ function setValue(field: HTMLInputElement | HTMLTextAreaElement, value: string) 
 }
 
 export async function play(root: HTMLElement, script: Script, options: PlayOptions) {
-	const { signal, ready, point, typing = 45 } = options
-	for (const step of script) {
+	const { signal, ready, point, typing = 45, onStep } = options
+	for (const [index, step] of script.entries()) {
 		await ready?.()
 		if (signal.aborted) throw signal.reason
+		onStep?.(index)
 		if ('wait' in step) await sleep(step.wait, signal)
 		else if ('see' in step) await element(root, step.see, options)
 		else if ('seeText' in step)
@@ -110,4 +113,14 @@ export async function play(root: HTMLElement, script: Script, options: PlayOptio
 			}
 		}
 	}
+	onStep?.(script.length)
+}
+
+/** A step as Scenetest writes it in a Markdown scene: `typeInto library-search evening`. */
+export function sceneLine(step: Step) {
+	if ('wait' in step) return `wait ${step.wait}`
+	if ('see' in step) return `see ${step.see}`
+	if ('seeText' in step) return `seeText ${step.seeText}`
+	if ('click' in step) return `click ${step.click}`
+	return `typeInto ${step.typeInto} ${step.text}`
 }

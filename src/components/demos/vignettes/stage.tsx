@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+	createContext,
+	use,
+	useEffect,
+	useEffectEvent,
+	useRef,
+	useState,
+	type ReactNode,
+} from 'react'
 
 import { play, type Script } from '#/lib/vignette-script'
 
@@ -7,21 +15,69 @@ type Props = {
 	/** Pause between the end of the script and the next run, which starts from a fresh panel. */
 	rest?: number
 	className?: string
+	/** As each step starts, with its index; with the script's length when the run is over. */
+	onStep?: (index: number) => void
+	/** A run starts over from a fresh panel. */
+	onRun?: () => void
+	/** The visitor has taken the panel over, and the script has stopped for good. */
+	onHandOver?: () => void
 	children: ReactNode
 }
 
 type Pointer = { x: number; y: number; pressed: boolean }
+
+const OnScreen = createContext(true)
+
+/** Whether the stage is on screen in a visible tab. A panel with its own clock pauses while not. */
+export const useOnScreen = () => use(OnScreen)
 
 /**
  * Plays a vignette's script on a loop over its panel. It waits while the stage is off screen or
  * the tab is hidden, and stops for good once the visitor clicks, types in or focuses the panel. Not on
  * `pointerdown`: on a phone that fires for a finger that is only scrolling past.
  */
-export function VignetteStage({ script, rest = 2400, className = '', children }: Props) {
+export function VignetteStage({
+	script,
+	rest = 2400,
+	className = '',
+	onStep,
+	onRun,
+	onHandOver,
+	children,
+}: Props) {
 	const root = useRef<HTMLDivElement>(null)
 	const [run, setRun] = useState(0)
 	const [handed, setHanded] = useState(false)
 	const [pointer, setPointer] = useState<Pointer>()
+	const [onScreen, setOnScreen] = useState(false)
+	const seen = useRef(false)
+	const wake = useRef<() => void>(undefined)
+
+	useEffect(() => {
+		let inView = false
+		const update = () => {
+			const now = inView && !document.hidden
+			seen.current = now
+			setOnScreen(now)
+			if (now) wake.current?.()
+		}
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				inView = entry.isIntersecting
+				update()
+			},
+			{ threshold: 0.3 }
+		)
+		observer.observe(root.current!)
+		document.addEventListener('visibilitychange', update)
+		return () => {
+			observer.disconnect()
+			document.removeEventListener('visibilitychange', update)
+		}
+	}, [])
+
+	const stepped = useEffectEvent((index: number) => onStep?.(index))
+	const restarted = useEffectEvent(() => onRun?.())
 
 	useEffect(() => {
 		if (handed) return
@@ -30,27 +86,12 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 		const abort = new AbortController()
 		const { signal } = abort
 
-		let seen = false
-		let wake: (() => void) | undefined
-		const check = () => {
-			if (seen && !document.hidden) wake?.()
-		}
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				seen = entry.isIntersecting
-				check()
-			},
-			{ threshold: 0.3 }
-		)
-		observer.observe(el)
-		document.addEventListener('visibilitychange', check)
 		const ready = () =>
-			seen && !document.hidden
+			seen.current
 				? Promise.resolve()
 				: new Promise<void>((resolve) => {
-						wake = resolve
+						wake.current = resolve
 					})
-
 		const pause = (ms: number) =>
 			new Promise<void>((resolve, reject) => {
 				const id = setTimeout(resolve, ms)
@@ -74,31 +115,28 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 			await pause(160)
 			setPointer((p) => p && { ...p, pressed: false })
 		}
+		const again = () => {
+			if (signal.aborted) return
+			setPointer(undefined)
+			setRun((n) => n + 1)
+		}
 
-		play(el, script, { signal, ready, point })
+		restarted()
+		play(el, script, { signal, ready, point, onStep: stepped })
 			.then(() => pause(rest))
-			.then(() => {
-				if (signal.aborted) return
-				setPointer(undefined)
-				setRun((n) => n + 1)
-			})
-			.catch(() => {
-				// A failed step restarts the panel rather than leaving it half-played.
-				if (signal.aborted) return
-				setPointer(undefined)
-				setRun((n) => n + 1)
-			})
+			// A failed step restarts the panel rather than leaving it half-played.
+			.then(again, again)
 
 		return () => {
 			abort.abort()
 			setPointer(undefined)
-			observer.disconnect()
-			document.removeEventListener('visibilitychange', check)
 		}
 	}, [script, rest, run, handed])
 
 	const takeOver = (event: { isTrusted: boolean }) => {
-		if (event.isTrusted && !handed) setHanded(true)
+		if (!event.isTrusted || handed) return
+		setHanded(true)
+		onHandOver?.()
 	}
 
 	return (
@@ -111,9 +149,11 @@ export function VignetteStage({ script, rest = 2400, className = '', children }:
 			onFocus={takeOver}
 			className={`relative ${className}`}
 		>
-			<div key={run} className="contents">
-				{children}
-			</div>
+			<OnScreen value={onScreen}>
+				<div key={run} className="contents">
+					{children}
+				</div>
+			</OnScreen>
 			{pointer && (
 				<span
 					aria-hidden

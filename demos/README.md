@@ -117,6 +117,14 @@ labels them "A scripted replay".
   `VignetteStage` plays it on a loop, waits while it is off screen, and stops for good at the
   visitor's first touch or focus. Scripted clicks are not trusted events, so a copy can tell them
   apart from the visitor's (Sunlo's review sounds play only for the visitor).
+- A panel with a clock of its own (RSVP reader's playback) reads `useOnScreen()` from the stage and
+  pauses while it is off screen. `onStep`, `onRun` and `onHandOver` let something beside the panel
+  follow the script: Scenetest's runner shows the same script as a Markdown scene, highlighting
+  the line playing on the Sunlo panel beside it, and lists the checks Sunlo's code declares as
+  they pass.
+- A copied stylesheet keeps its own scoping where it has one (Scenetest's sits under
+  `.scenetest-dashboard`). Class names that daisyUI also uses are renamed: Scenetest's `.timeline`
+  is `.st-timeline` here.
 - A view gets a vignette by being listed in `vignettes/index.tsx`; any other view of an app that
   is not live shows its illustration.
 

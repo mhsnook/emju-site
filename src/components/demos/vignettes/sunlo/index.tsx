@@ -4,6 +4,7 @@ import type { Script } from '#/lib/vignette-script'
 
 import { Phone } from '../phone'
 import { VignetteStage } from '../stage'
+import { checks, type Check } from './checks'
 import { phrases, startingDeck } from './content'
 import { Library, type CardState } from './library'
 import { choices, ReviewCard } from './review-card'
@@ -11,7 +12,7 @@ import type { Score } from './review-sounds'
 
 const byId = Object.fromEntries(phrases.map((p) => [p.id, p]))
 
-const showcaseScript: Script = [
+export const showcaseScript: Script = [
 	{ wait: 1200 },
 	{ click: 'recommended-card tera-manis' },
 	{ wait: 900 },
@@ -30,7 +31,7 @@ const showcaseScript: Script = [
 ]
 
 /** The library on one screen and the review on the other, sharing one deck. */
-function Showcase() {
+export function Showcase({ onCheck }: { onCheck?: (check: Check) => void }) {
 	const [cards, setCards] = useState<Record<string, CardState>>(() =>
 		Object.fromEntries(startingDeck.map((id) => [id, { inDeck: true }]))
 	)
@@ -42,6 +43,7 @@ function Showcase() {
 		setCards((c) => ({ ...c, [id]: { inDeck: true } }))
 		setQueue((q) => [id, ...q.filter((x) => x !== id)])
 		setSent((n) => n + 1)
+		onCheck?.(checks.cardInsert)
 	}
 	const remove = (id: string) => {
 		clearTimeout(grading.current.get(id))
@@ -51,6 +53,7 @@ function Showcase() {
 	}
 	const grade = (id: string, score: Score) => {
 		const next = choices.find((c) => c.score === score)!.interval
+		onCheck?.(checks.reviewInsert)
 		clearTimeout(grading.current.get(id))
 		// Long enough for the coin to land before the next card replaces this one.
 		grading.current.set(

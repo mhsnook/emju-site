@@ -2,6 +2,8 @@ import type { ComponentType } from 'react'
 
 import type { DemoCopy } from '#/content/demos'
 
+import { RsvpReading } from './rsvp'
+import { ScenetestRunner } from './scenetest'
 import { SunloShowcase } from './sunlo'
 
 /**
@@ -11,6 +13,8 @@ import { SunloShowcase } from './sunlo'
  */
 const vignettes: Partial<Record<DemoCopy['id'], Record<number, ComponentType>>> = {
 	sunlo: { 1: SunloShowcase },
+	scenetest: { 1: ScenetestRunner },
+	'rsvp-reader': { 1: RsvpReading },
 }
 
 export const vignetteFor = (id: DemoCopy['id'], view: number) => vignettes[id]?.[view]
