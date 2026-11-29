@@ -23,7 +23,8 @@ them is ordinary site code in `src/`.
 | `<app>/src/`                      | Our code compiled against the checkout: entry, boot, stand-ins, content    |
 | `index.ts`                        | The registry the CLI and the page read                                     |
 | `src/content/demos.ts`            | The page's copy for each app: sentence, views, captions, links             |
-| `src/components/demos/`           | The window, the live frames, and the illustrations                         |
+| `src/components/demos/`           | The window, the live frames, the illustrations                             |
+| `src/components/demos/vignettes/` | Scripted panels copied from an app, for the apps that are hard to run live |
 
 The doc comments on `DemoConfig`, `FrameConfig` and the `frame` object are the reference. This
 file explains the shape and the steps.
@@ -97,6 +98,28 @@ requests the app makes on its own.
 A new kind of demo usually means a new field on `DemoConfig`, handled in `build.ts` and, if the
 page needs to know, in `LiveDemo`.
 
+## Vignettes
+
+Some apps are hard to run live: standing in for their whole data layer to show two screens costs
+more than it shows. For those, the window shows a vignette instead: a few of the app's own
+components, copied into `src/components/demos/vignettes/<app>/` and cut down, playing a script.
+They are ordinary site code, built with the site, so they work at phone width too. The window
+labels them "A scripted replay".
+
+- **Copies say where they came from.** Each copied file starts with lines like
+  `// Upstream: mhsnook/sunlo src/lib/review-sounds.ts @ <commit>`. `pnpm vignettes:upstream`
+  lists the sources that have changed on the app's default branch since. Re-syncing a copy is
+  done by hand.
+- **An app's colour names are prefixed.** Sunlo's tokens live in `sunlo/skin.css` as `sl-…`, so a
+  copied `bg-primary-700` becomes `bg-sl-primary-700` and never meets daisyUI's `primary`.
+- **A script is data** (`script.ts`), in Scenetest's verbs and selector grammar: `click`, `see`,
+  `seeText`, `typeInto`, `wait`, with targets like `library-result sonja-rila library-bookmark`.
+  `VignetteStage` plays it on a loop, waits while it is off screen, and stops for good at the
+  visitor's first touch or focus. Scripted clicks are not trusted events, so a copy can tell them
+  apart from the visitor's (Sunlo's review sounds play only for the visitor).
+- A view gets a vignette by being listed in `vignettes/index.tsx`; any other view of an app that
+  is not live shows its illustration.
+
 ## Things that look wrong but are not
 
 - The runtime and the `boot` module are entries of their own, loaded by earlier
@@ -112,6 +135,6 @@ page needs to know, in `LiveDemo`.
 ## Testing
 
 - Unit tests for the kit sit beside its code (`*.test.ts`).
-- `scenetest/scenes/demos.spec.md` covers the page. It cannot see inside the frames, so check
+- `scenetest/scenes/demos.spec.md` covers the page, and `vignettes.spec.md` the vignettes. It cannot see inside the frames, so check
   what happens there in a browser.
 - Everything so far has been checked in headless Chromium only.
