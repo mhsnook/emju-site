@@ -15,6 +15,8 @@ export interface AppEnv {
 	DB?: D1Database
 	/** Cloudflare Email Routing send binding. */
 	SEND_EMAIL?: SendEmail
+	/** Cloudflare Flagship binding (app `emju-site`). Absent in tests; read it through `getFlags`. */
+	FLAGS?: Flagship
 
 	/** Inbox that receives contact notifications (a verified Email Routing destination). */
 	CONTACT_NOTIFY_EMAIL?: string

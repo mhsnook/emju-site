@@ -24,6 +24,15 @@
 			"migrations_dir": "drizzle",
 		},
 	],
+	// Feature flags (Cloudflare Flagship), app `emju-site`. In local dev the binding reads a local
+	// flag store that starts empty, so every flag answers its code default until one is added
+	// (see README, "Feature flags").
+	"flagship": [
+		{
+			"binding": "FLAGS",
+			"app_id": "99dad3f5-1367-4c5f-88fb-82ba78461a06",
+		},
+	],
 	// Outbound email via Cloudflare Email Routing. Sends to any verified
 	// destination address; the recipient is the CONTACT_NOTIFY_EMAIL secret.
 	"send_email": [
