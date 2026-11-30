@@ -12,7 +12,7 @@ const recorded: Record<Stage, unknown> = {
 	'production-failing': productionFailing,
 	'good-enough': goodEnough,
 }
-const pick = (name: string): Stage => (name in recorded ? (name as Stage) : 'profile')
+const pick = (name: string): Stage => (Object.hasOwn(recorded, name) ? (name as Stage) : 'profile')
 let stage = pick(frame.path)
 
 frame.answer((request) => {

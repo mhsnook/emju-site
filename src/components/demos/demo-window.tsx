@@ -19,7 +19,7 @@ type Props = {
 type Heard = { id: string; location?: string; blocked?: boolean; stalled?: boolean }
 
 const live = (id: string): DemoConfig | undefined =>
-	id in demos ? demos[id as keyof typeof demos] : undefined
+	Object.hasOwn(demos, id) ? demos[id as keyof typeof demos] : undefined
 
 /** Wide enough to run an app at its own width without it turning to mush. */
 const wideQuery = '(min-width: 768px)'
