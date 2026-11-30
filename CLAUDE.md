@@ -75,6 +75,16 @@ together and how to add a demo.
   open behind them (Pomoduo), and `variants` of its frame with a looser policy that the first
   screen opens with (Pomoduo's YouTube). `pass` lets named URL prefixes through to the network;
   `quiet` refuses requests without the "needs the real app" notice.
+- Each demo has two pins: `published`, the commit the site serves, and `proposed`, one waiting on
+  approval. `pnpm demos propose <id> [commit]` sets `proposed` (upstream's latest by default; a
+  newer proposal replaces one that was never approved). `pnpm demos gate <id>` checks it and
+  writes a report to `demos/.cache/gates/<id>/<commit>/`. `pnpm demos approve <id>` moves it to
+  `published`, and refuses while gate a or b has failed or the report is out of date.
+- Gate a typechecks the demo's `src/` against the proposed checkout with upstream's own
+  TypeScript, under a tsconfig that extends upstream's (`gate.tsconfig`, default
+  `tsconfig.json`) and keeps upstream's program in it. A package stand-in is path-mapped, so
+  upstream's calls into it are checked; one that re-exports its own package, and each file
+  stand-in, must instead offer every export of what it replaces, with a type that fits.
 - The page's copy for each app is in `src/content/demos.ts`.
 - `/demos?demo=<app>&view=<n>` is the page's only address; apps have no pages of their own.
   Landing on it scrolls to the window with that app and view picked.
