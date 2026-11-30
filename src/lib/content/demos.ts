@@ -11,10 +11,12 @@ export const demoIds = [
 export type DemoId = (typeof demoIds)[number]
 
 const text = (title: string, description?: string) => z.string().min(1).meta({ title, description })
+const long = (title: string, description?: string) =>
+	z.string().min(1).meta({ title, description, 'ui:widget': 'textarea' })
 
 export const demoViewSchema = z.object({
 	label: text('Label', 'The view’s button under the window.'),
-	caption: text('Caption'),
+	caption: long('Caption'),
 	path: z
 		.string()
 		.optional()
@@ -29,8 +31,8 @@ export const demoCopySchema = z.object({
 		.meta({ title: 'After', description: 'What follows the word in the sentence, e.g. “, ”.' }),
 	status: text('Status', 'Shown beside the address bar while the app runs.'),
 	host: text('Host', 'Shown before the path in the window’s address bar.'),
-	line: text('One line'),
-	about: text('About'),
+	line: long('One line'),
+	about: long('About'),
 	shows: z.array(z.string().min(1)).meta({ title: 'What it shows' }),
 	views: z.array(demoViewSchema).min(1).meta({ title: 'Views' }),
 	start: z.int().min(1).optional().meta({
@@ -52,7 +54,7 @@ export const demoCopySchema = z.object({
 			description: 'The frame the first screen opens instead of the default.',
 		}),
 	ways: z
-		.array(z.object({ label: text('Label'), text: text('Text') }))
+		.array(z.object({ label: text('Label'), text: long('Text') }))
 		.meta({ title: 'Ways to work with us' }),
 	links: z
 		.array(z.object({ label: text('Label'), href: z.url().meta({ title: 'Address' }) }))
@@ -61,12 +63,12 @@ export const demoCopySchema = z.object({
 
 export const demosPageSchema = z.object({
 	title: text('Title', 'The browser tab’s title.'),
-	description: text('Description', 'For search results and link previews.'),
+	description: long('Description', 'For search results and link previews.'),
 	eyebrow: text('Eyebrow'),
 	sentenceStart: text('Sentence start', 'The words before the first app in the sentence.'),
 	prompt: text('Prompt'),
 	illustration: text('Illustration label'),
-	narrow: text('Narrow-screen notice'),
+	narrow: long('Narrow-screen notice'),
 	loading: text('Loading', 'Followed by the app’s name.'),
 	needsRealApp: text('Blocked notice'),
 	shows: text('“What it shows” heading'),

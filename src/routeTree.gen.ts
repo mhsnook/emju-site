@@ -10,19 +10,32 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as DemosIndexRouteImport } from './routes/demos.index'
 import { Route as projectsPomodanceIndexRouteImport } from './routes/(projects)/pomodance/index'
+import { Route as AdminCollectionSlugRouteImport } from './routes/admin.$collection.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DemosIndexRoute = DemosIndexRouteImport.update({
   id: '/demos/',
@@ -34,36 +47,71 @@ const projectsPomodanceIndexRoute = projectsPomodanceIndexRouteImport.update({
   path: '/pomodance/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCollectionSlugRoute = AdminCollectionSlugRouteImport.update({
+  id: '/$collection/$slug',
+  path: '/$collection/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/admin/': typeof AdminIndexRoute
   '/demos/': typeof DemosIndexRoute
+  '/admin/$collection/$slug': typeof AdminCollectionSlugRoute
   '/pomodance/': typeof projectsPomodanceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/admin': typeof AdminIndexRoute
   '/demos': typeof DemosIndexRoute
+  '/admin/$collection/$slug': typeof AdminCollectionSlugRoute
   '/pomodance': typeof projectsPomodanceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/contact': typeof ContactRoute
+  '/admin/': typeof AdminIndexRoute
   '/demos/': typeof DemosIndexRoute
+  '/admin/$collection/$slug': typeof AdminCollectionSlugRoute
   '/(projects)/pomodance/': typeof projectsPomodanceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contact' | '/demos/' | '/pomodance/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/contact'
+    | '/admin/'
+    | '/demos/'
+    | '/admin/$collection/$slug'
+    | '/pomodance/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contact' | '/demos' | '/pomodance'
-  id: '__root__' | '/' | '/contact' | '/demos/' | '/(projects)/pomodance/'
+  to:
+    | '/'
+    | '/contact'
+    | '/admin'
+    | '/demos'
+    | '/admin/$collection/$slug'
+    | '/pomodance'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/contact'
+    | '/admin/'
+    | '/demos/'
+    | '/admin/$collection/$slug'
+    | '/(projects)/pomodance/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
   DemosIndexRoute: typeof DemosIndexRoute
   projectsPomodanceIndexRoute: typeof projectsPomodanceIndexRoute
@@ -78,12 +126,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/demos/': {
       id: '/demos/'
@@ -99,11 +161,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof projectsPomodanceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/$collection/$slug': {
+      id: '/admin/$collection/$slug'
+      path: '/$collection/$slug'
+      fullPath: '/admin/$collection/$slug'
+      preLoaderRoute: typeof AdminCollectionSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCollectionSlugRoute: typeof AdminCollectionSlugRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+  AdminCollectionSlugRoute: AdminCollectionSlugRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
   DemosIndexRoute: DemosIndexRoute,
   projectsPomodanceIndexRoute: projectsPomodanceIndexRoute,
