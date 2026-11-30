@@ -1,8 +1,9 @@
 import type { FrameConfig } from './config.ts'
 
 /**
- * The frame's content security policy. `connect-src 'none'` is what keeps a demo off the
- * network; the fetch guard only makes the refusal quiet.
+ * The frame's content security policy. `connect-src 'none'` stops the frame's own requests; the
+ * fetch guard only makes the refusal quiet. It does not stop code set on getting out: the frame
+ * is same-origin with the page, so it can call `parent.fetch`, which the page's policy governs.
  */
 export function policy(frame: Pick<FrameConfig, 'allow' | 'inlineScripts' | 'pass'>): string {
 	const extra = (directive: keyof NonNullable<FrameConfig['allow']>) =>

@@ -4,7 +4,11 @@ import { company } from '../content/site'
 
 export function Footer() {
 	const year = new Date().getFullYear()
-	const { demosPage } = useLoaderData({ from: '__root__' })
+	const demosPage = useLoaderData({
+		from: '__root__',
+		// Undefined when the root loader failed; the shell still renders around the error page.
+		select: (flags) => flags?.demosPage ?? false,
+	})
 
 	return (
 		<footer data-testid="site-footer" className="border-base-300 bg-base-200 mt-24 border-t">
