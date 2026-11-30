@@ -1,37 +1,12 @@
 /**
  * Copy for the /demos page. Plain data, like `site.ts`. Which apps run live, and at what size,
  * is decided by the demo folders under `demos/`; this file only says what to call them.
+ *
+ * This is the default. A document published in the content admin replaces the page's copy or one
+ * app's copy whole; the shapes are the schemas in `src/lib/content/demos.ts`.
  */
 
-export type DemoView = {
-	label: string
-	caption: string
-	/** For a live demo, where the app opens for this view. */
-	path?: string
-}
-
-export type DemoCopy = {
-	id: 'sporelight' | 'harness' | 'scenetest' | 'sunlo' | 'rsvp-reader' | 'pomoduo'
-	name: string
-	/** How the app is named in the sentence, and what follows it there. */
-	word: string
-	after: string
-	status: string
-	/** Shown before the path in the window's address bar. */
-	host: string
-	line: string
-	about: string
-	shows: string[]
-	views: DemoView[]
-	/** The view shown first, counting from 1. */
-	start?: number
-	/** What each screen is called, for an app shown as several members' screens. */
-	screens?: string[]
-	/** The frame document the first screen opens instead of the default, e.g. one that allows a video host. */
-	variant?: { name: string; on: string }
-	ways: { label: string; text: string }[]
-	links: { label: string; href: string }[]
-}
+import type { DemoCopy, DemosPage } from '../lib/content/demos'
 
 export const demosPage = {
 	title: 'Demos',
@@ -46,9 +21,9 @@ export const demosPage = {
 	shows: 'What it shows',
 	about: 'About',
 	talk: 'Talk to us about',
-} as const
+} satisfies DemosPage
 
-export const demoCopy: DemoCopy[] = [
+export const demoCopy = [
 	{
 		id: 'sporelight',
 		name: 'Sporelight',
@@ -255,4 +230,4 @@ export const demoCopy: DemoCopy[] = [
 			{ label: 'Source code', href: 'https://github.com/mhsnook/pomoduo' },
 		],
 	},
-]
+] satisfies DemoCopy[]

@@ -3,6 +3,9 @@
 
 @import 'tailwindcss';
 
+/* The admin's forms; Tailwind skips node_modules unless told. */
+@source '../node_modules/@rjsf/daisyui';
+
 @plugin '@tailwindcss/typography';
 
 @plugin 'daisyui' {

@@ -23,6 +23,13 @@ export interface AppEnv {
 	/** "From" address for outbound mail (must be on an Email-Routing domain). */
 	CONTACT_FROM_EMAIL?: string
 
+	/**
+	 * The Cloudflare Access application in front of the admin: `https://<team>.cloudflareaccess.com`
+	 * and its Audience tag. With either unset, the admin refuses everyone, except under `vite dev`.
+	 */
+	ACCESS_TEAM_DOMAIN?: string
+	ACCESS_AUD?: string
+
 	/** Cloudflare Turnstile keys. */
 	TURNSTILE_SECRET_KEY?: string
 	TURNSTILE_SITE_KEY?: string

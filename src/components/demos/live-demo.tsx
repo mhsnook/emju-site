@@ -2,8 +2,6 @@ import { fit, frameSandbox, frameUrl, listen, send } from '@emju/demo-kit/host'
 import type { FrameMessage } from '@emju/demo-kit/messages'
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 
-import { demosPage } from '#/content/demos'
-
 type Demo = {
 	id: string
 	width: number
@@ -14,6 +12,8 @@ type Demo = {
 type Props = {
 	demo: Demo
 	name: string
+	/** Shown before the name while the app starts. */
+	loading: string
 	/** Shown greyed out while the app starts, and as it is if the app never says it is ready. */
 	fallback: ReactNode
 	/** What each screen is called, when there are several. */
@@ -40,6 +40,7 @@ const stallMs = 12_000
 export function LiveDemo({
 	demo,
 	name,
+	loading,
 	fallback,
 	screenLabels,
 	path,
@@ -157,7 +158,7 @@ export function LiveDemo({
 							className="pointer-events-none absolute inset-0 m-0 flex items-center justify-center"
 						>
 							<span className="font-ui bg-base-100 text-base-content rounded-full px-4 py-2 text-sm shadow">
-								{demosPage.loading} {name}…
+								{loading} {name}…
 							</span>
 						</p>
 					)}

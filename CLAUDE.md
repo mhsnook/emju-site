@@ -16,6 +16,13 @@ contact (`/contact`), plus standalone microprojects under `(projects)` — curre
   and labels) belong inline in the components that render them. Shared facts about the
   company — its name, site and repo URLs — stay in `company` there, so a microproject
   crediting EMJU imports them rather than restating them.
+- **Edited content.** The demos page's copy can be edited in the admin (`/admin`, see the
+  README's "Content admin"). Its shapes are zod schemas in `src/lib/content/`; the page's types
+  are inferred from them, and `src/content/demos.ts` is the default data. A page reads such
+  content through `getContent` in its loader, never by importing the default directly. Raise a
+  type's `version` in `src/lib/content/registry.ts` when a schema change means stored documents
+  may no longer fit. Put form hints in the schema's `.meta()` as `ui:` keys (e.g.
+  `'ui:widget': 'textarea'`); `formFor` moves them into the form's uiSchema.
 - **Fonts:** use the `font-display` class (Instrument Serif) for headings, `font-ui`
   (Instrument Sans) for labels/nav/buttons. Body text defaults to Atkinson Hyperlegible.
 - **Styling:** Tailwind v4 + daisyUI v5. The theme (`emju` / `emju-dark`) is defined in
@@ -85,6 +92,10 @@ together and how to add a demo.
   target them by intent.
 - Unit tests: co-located `*.test.ts` in `src/lib`, `-*.test.ts` inside a microproject
   folder, or `*.test.ts` beside the code in `demos/kit/src`. E2E scenes: `scenetest/scenes/*.spec.md`.
+- Scenetest's keyboard actor decides it has tabbed all the way round when two focusable
+  elements share a tag and both lack an `id`. A scene that fails with "Tab focus cycled back"
+  on a reachable element is hitting that: open the page by URL instead of clicking through, or
+  give the first focusable element on the page an `id`.
 - After a fresh `openTo`, allow for hydration before clicking handler-driven controls (the
   contact scene uses a short `wait`).
 

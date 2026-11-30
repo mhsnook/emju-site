@@ -1,4 +1,4 @@
-import type { DemoCopy } from '#/content/demos'
+import type { DemoCopy } from '#/lib/content/demos'
 
 /**
  * Drawings of each app in EMJU's own colours. They stand in where the app itself cannot run:
