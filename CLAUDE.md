@@ -72,8 +72,8 @@ together and how to add a demo.
   HTML documents with our boot script placed first (`page`, e.g. the harness dashboard).
   Recorded content is made by `pnpm demos record <app>` and committed in the demo folder.
 - A demo can show several members' `screens` side by side, with a `room` document the page keeps
-  open behind them (Pomoduo), and `variants` of its frame with a looser policy that a click
-  switches to (Pomoduo's YouTube). `pass` lets named URL prefixes through to the network;
+  open behind them (Pomoduo), and `variants` of its frame with a looser policy that the first
+  screen opens with (Pomoduo's YouTube). `pass` lets named URL prefixes through to the network;
   `quiet` refuses requests without the "needs the real app" notice.
 - The page's copy for each app is in `src/content/demos.ts`.
 - `/demos?demo=<app>&view=<n>` is the page's only address; apps have no pages of their own.
@@ -105,3 +105,5 @@ together and how to add a demo.
 - `src/routeTree.gen.ts` is generated. `pnpm dev` rewrites it on the fly; after moving or
   renaming route files outside a dev server, run `pnpm generate-routes` and commit the
   result. It also rewrites the `createFileRoute('…')` id in the moved file.
+- `pnpm demos` runs `demos/kit/src/cli.ts` with plain `node`, which needs Node 22.18 or later
+  to strip the types. `.node-version` pins Workers Builds to 24.
