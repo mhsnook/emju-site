@@ -34,16 +34,16 @@ visitor:
 - seeText What a reader sees
 - seeText sporelight.emju.in/q/health-bill
 
-# visitor can pick an app that is not live yet and see its illustration
+# visitor can pick an app that is not live yet and see its scripted replay
 
 visitor:
 
 - openTo /demos
 - wait 1000
-- click demo-word sunlo
-- see demo-illustration
-- seeText An illustration
-- seeText Phrases asked for by learners
+- click demo-word rsvp-reader
+- see demo-vignette
+- seeText A scripted replay
+- seeText One word at a time
 - see demo-contact-link
 - click demo-tab sporelight
 - see demo-frame

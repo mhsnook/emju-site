@@ -40,6 +40,7 @@ export const demosPage = {
 	sentenceStart: 'Lately we’ve been making ',
 	prompt: 'Pick one to open its demo.',
 	illustration: 'An illustration',
+	vignette: 'A scripted replay',
 	narrow: 'The live demo needs a wider screen. This is an illustration of it.',
 	loading: 'Starting',
 	needsRealApp: 'That part needs the real app.',
@@ -148,7 +149,8 @@ export const demoCopy: DemoCopy[] = [
 		views: [
 			{
 				label: 'A scene',
-				caption: 'Several people acting at once, each with their own checks.',
+				caption:
+					'A scene written in Markdown drives the app beside it, and the app’s own checks pass as it goes.',
 			},
 		],
 		ways: [
@@ -175,8 +177,8 @@ export const demoCopy: DemoCopy[] = [
 		shows: ['pedagogy', 'spaced repetition', 'community content', 'realtime'],
 		views: [
 			{
-				label: 'A phrase',
-				caption: 'Phrases asked for by learners and answered by native speakers.',
+				label: 'Library and review',
+				caption: 'Pick phrases in the library, and they come up in your next review.',
 			},
 		],
 		ways: [

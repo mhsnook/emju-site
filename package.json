@@ -25,7 +25,8 @@
 		"db:migrate": "wrangler d1 migrations apply emju-db --local",
 		"db:migrate:prod": "wrangler d1 migrations apply emju-db --remote",
 		"deploy": "pnpm run build && wrangler deploy",
-		"demos": "node demos/kit/src/cli.ts"
+		"demos": "node demos/kit/src/cli.ts",
+		"vignettes:upstream": "node demos/vignettes-upstream.ts"
 	},
 	"dependencies": {
 		"@cloudflare/vite-plugin": "^1.70.2",

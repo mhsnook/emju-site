@@ -1,0 +1,21 @@
+/* The page's own motion around a vignette, in EMJU's colours: not copied from any app. */
+@theme {
+	--animate-vignette-travel: vignette-travel 0.8s ease-in-out forwards;
+
+	@keyframes vignette-travel {
+		from {
+			left: 0;
+			opacity: 0;
+		}
+		15% {
+			opacity: 1;
+		}
+		85% {
+			opacity: 1;
+		}
+		to {
+			left: calc(100% - 0.625rem);
+			opacity: 0;
+		}
+	}
+}

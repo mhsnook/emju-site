@@ -7,6 +7,7 @@ import { demos } from '../../../demos/index.ts'
 import { Illustration } from './illustrations'
 import { LiveDemo } from './live-demo'
 import { markColour } from './marks'
+import { Vignette, vignetteFor } from './vignettes'
 
 type Props = {
 	copy: DemoCopy[]
@@ -51,6 +52,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 		setHeard((h) => ({ ...(h?.id === id ? h : {}), id, ...news }))
 
 	const running = demo && wide
+	const staged = !running && !!vignetteFor(current.id, views.indexOf(shown) + 1)
 	// The app's own address and status, once it is the app and not the fallback on screen.
 	const showsApp = running && !stalled
 	const variant =
@@ -122,6 +124,8 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						variant.on
 					) : showsApp ? (
 						current.status
+					) : staged ? (
+						demosPage.vignette
 					) : (
 						demosPage.illustration
 					)}
@@ -155,7 +159,15 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 								{demosPage.narrow}
 							</p>
 						)}
-						<Illustration id={current.id} />
+						{staged ? (
+							<Vignette
+								key={`${current.id}:${views.indexOf(shown)}`}
+								id={current.id}
+								view={views.indexOf(shown) + 1}
+							/>
+						) : (
+							<Illustration id={current.id} />
+						)}
 					</>
 				)}
 			</div>
