@@ -1,7 +1,7 @@
 import type { DemoConfig } from '@emju/demo-kit/config'
 import { useEffect, useState } from 'react'
 
-import { demosPage, type DemoCopy } from '#/content/demos'
+import type { DemoCopy, DemosPage } from '#/lib/content/demos'
 
 import { demos } from '../../../demos/index.ts'
 import { Illustration } from './illustrations'
@@ -9,6 +9,7 @@ import { LiveDemo } from './live-demo'
 import { markColour } from './marks'
 
 type Props = {
+	page: DemosPage
 	copy: DemoCopy[]
 	current: DemoCopy
 	view: number
@@ -36,7 +37,7 @@ function useWide() {
 	return wide
 }
 
-export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
+export function DemoWindow({ page: demosPage, copy, current, view, onPick, onView }: Props) {
 	const [visits, setVisits] = useState(0)
 	const wide = useWide()
 	const demo = live(current.id)
@@ -136,6 +137,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						key={current.id}
 						demo={demo}
 						name={current.name}
+						loading={demosPage.loading}
 						fallback={<Illustration id={current.id} />}
 						screenLabels={current.screens}
 						variant={variant?.name}

@@ -13,3 +13,5 @@ export function getDb() {
 	if (!db) return null
 	return drizzle(db, { schema })
 }
+
+export type Db = NonNullable<ReturnType<typeof getDb>>

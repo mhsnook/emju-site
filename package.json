@@ -39,13 +39,15 @@
 		"@tanstack/react-start": "latest",
 		"@tanstack/router-plugin": "^1.132.0",
 		"drizzle-orm": "^0.45.2",
+		"jose": "^6.2.18",
 		"lucide-react": "^0.545.0",
 		"mimetext": "^3.0.28",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
 		"react-markdown": "^10.1.0",
 		"remark-gfm": "^4.0.1",
-		"tailwindcss": "^4.3.0"
+		"tailwindcss": "^4.3.0",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@emju/demo-kit": "workspace:*",
