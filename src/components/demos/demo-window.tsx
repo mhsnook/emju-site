@@ -16,6 +16,8 @@ type Props = {
 	onView: (view: number) => void
 }
 
+type Heard = { id: string; location?: string; blocked?: boolean; stalled?: boolean }
+
 const live = (id: string): DemoConfig | undefined =>
 	id in demos ? demos[id as keyof typeof demos] : undefined
 
@@ -36,19 +38,23 @@ function useWide() {
 
 export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 	const [visits, setVisits] = useState(0)
-	const [variant, setVariant] = useState<{ id: string; name: string }>()
 	const wide = useWide()
 	const demo = live(current.id)
 	const views = current.views
 	const shown = views[view - 1] ?? views[0]
 	// Kept per app, so another app's address or notice never shows after a switch.
-	const [heard, setHeard] = useState<{ id: string; location?: string; blocked?: boolean }>()
+	const [heard, setHeard] = useState<Heard>()
 	const location = heard?.id === current.id ? heard.location : undefined
 	const blocked = heard?.id === current.id && heard.blocked
-	const hear = (id: string, news: { location?: string; blocked?: boolean }) =>
+	const stalled = heard?.id === current.id && heard.stalled
+	const hear = (id: string, news: Omit<Heard, 'id'>) =>
 		setHeard((h) => ({ ...(h?.id === id ? h : {}), id, ...news }))
 
 	const running = demo && wide
+	// The app's own address and status, once it is the app and not the fallback on screen.
+	const showsApp = running && !stalled
+	const variant =
+		current.variant && demo?.variants?.[current.variant.name] ? current.variant : undefined
 	// A live app's window fills the screen below the sticky header; the app takes the height left.
 	const tall = !!demo && wide !== false
 	return (
@@ -98,7 +104,7 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 					data-testid="demo-address"
 					className="font-ui bg-base-200 text-base-content/60 min-w-0 flex-1 truncate rounded-full px-3.5 py-1.5 text-sm"
 				>
-					{running ? (
+					{showsApp ? (
 						<>
 							{current.host}
 							<span className="text-base-content">{location}</span>
@@ -107,27 +113,14 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						<span className="text-base-content">{current.name}</span>
 					)}
 				</span>
-				{running &&
-					current.variant &&
-					demo.variants?.[current.variant.name] &&
-					variant?.id !== current.id && (
-						<button
-							type="button"
-							data-testid="demo-variant"
-							onClick={() => setVariant({ id: current.id, name: current.variant!.name })}
-							className="font-ui rounded-field border-base-300 hover:border-primary/60 text-base-content cursor-pointer border px-3 py-1 text-xs whitespace-nowrap"
-						>
-							{current.variant.label}
-						</button>
-					)}
 				<span className="font-ui text-base-content/60 text-xs whitespace-nowrap">
 					{blocked ? (
 						<span data-testid="demo-blocked" className="text-base-content">
 							{demosPage.needsRealApp}
 						</span>
-					) : running && current.variant && variant?.id === current.id ? (
-						current.variant.on
-					) : running ? (
+					) : showsApp && variant ? (
+						variant.on
+					) : showsApp ? (
 						current.status
 					) : (
 						demosPage.illustration
@@ -143,12 +136,14 @@ export function DemoWindow({ copy, current, view, onPick, onView }: Props) {
 						key={current.id}
 						demo={demo}
 						name={current.name}
+						fallback={<Illustration id={current.id} />}
 						screenLabels={current.screens}
-						variant={variant?.id === current.id ? variant.name : undefined}
+						variant={variant?.name}
 						path={shown.path}
 						visit={visits}
 						onLocation={(href) => hear(demo.id, { location: href })}
 						onBlocked={() => hear(demo.id, { blocked: true })}
+						onStalled={(now) => hear(demo.id, { stalled: now })}
 					/>
 				) : (
 					<>

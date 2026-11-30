@@ -44,10 +44,19 @@ const row = (route: string) =>
 const isOpen = (tr: HTMLTableRowElement) =>
 	!!tr.nextElementSibling && !tr.nextElementSibling.matches('tr.route')
 
-/** Waits for the dashboard to draw what `ok` looks for, a frame at a time, for up to three seconds. */
-function when(ok: () => boolean, then: () => void, until = Date.now() + 3000) {
+/**
+ * Waits for the dashboard to draw what `ok` looks for, a frame at a time, for up to three
+ * seconds, then runs `otherwise` if it never did.
+ */
+function when(
+	ok: () => boolean,
+	then: () => void,
+	otherwise = () => {},
+	until = Date.now() + 3000
+) {
 	if (ok()) then()
-	else if (Date.now() < until) requestAnimationFrame(() => when(ok, then, until))
+	else if (Date.now() < until) requestAnimationFrame(() => when(ok, then, otherwise, until))
+	else otherwise()
 }
 
 function show(next: Stage) {
@@ -70,12 +79,17 @@ frame.on('navigate', (m) => show(pick(m.to)))
 
 addEventListener('DOMContentLoaded', () => {
 	const route = openRoute[stage]
+	const shown = () => {
+		frame.location('/')
+		requestAnimationFrame(() => frame.ready())
+	}
+	// A slow first draw still shows the dashboard, just without the stage's route opened.
 	when(
 		() => !!document.querySelector('tr.route'),
 		() => {
 			if (route && row(route) && !isOpen(row(route)!)) row(route)!.click()
-			frame.location('/')
-			requestAnimationFrame(() => frame.ready())
-		}
+			shown()
+		},
+		shown
 	)
 })

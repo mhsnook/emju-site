@@ -80,4 +80,4 @@ visitor:
 - seeText Sam’s screen
 - seeText Esha’s screen
 - seeText pomoduo.emju.in/s/demo
-- see demo-variant
+- seeText Music from YouTube, on Sam’s screen

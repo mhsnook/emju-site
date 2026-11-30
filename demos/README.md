@@ -39,8 +39,13 @@ file explains the shape and the steps.
 3. The runtime installs the guards before any app code runs: in-memory `localStorage`,
    `sessionStorage` and cookies, no IndexedDB or service worker, a `fetch` that answers what the
    demo registered and refuses the rest with a 503, sockets and event streams that refuse, and
-   outside links opened in a new tab. The policy (`connect-src 'none'`) is what actually keeps
-   the frame off the network; the guards make the refusals quiet.
+   outside links opened in a new tab. The policy (`connect-src 'none'`) is what stops the
+   frame's own requests; the guards make the refusals quiet. Neither stops code that sets out to
+   reach the network: the frame is same-origin with the page and its sandbox allows scripts, so
+   it can call `parent.fetch`, read the page's cookies and touch its DOM. That is acceptable
+   because a frame only runs code we build from a pinned commit, plus the hosts a variant
+   allows (YouTube's player script, for Pomoduo). Moving the frames to their own origin would
+   close it, but Pomoduo's screens and room need to share a `BroadcastChannel`.
 4. On the page, `LiveDemo` lays each frame out at the app's `width`, scales it to the window,
    and gives it the height that is left. It tells the frame which view to show, and the frame
    reports its location (for the address bar), anything refused, and when it is ready.
@@ -87,8 +92,9 @@ left out of this site's typecheck.
   and they talk over a `BroadcastChannel` named for each visit, so a screen can reload without
   losing the session.
 - **Variants** (`variants`). A second frame document with a looser policy, such as Pomoduo's
-  `frame-youtube.html`, which a click in the window switches to. Each frame document gets its
-  own header rule in `public/_headers`.
+  `frame-youtube.html`. The page's copy names the one the first screen opens (`variant` in
+  `src/content/demos.ts`); Pomoduo opens Sam's screen with YouTube from the start. Each frame
+  document gets its own header rule in `public/_headers`.
 
 `pass` lets named URL prefixes through to the network (and opens `connect-src` to their origins
 only). `quiet` refuses requests without raising the window's "needs the real app" notice, for
