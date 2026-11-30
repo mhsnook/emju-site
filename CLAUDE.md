@@ -20,6 +20,10 @@ contact (`/contact`), plus standalone microprojects under `(projects)` — curre
   (Instrument Sans) for labels/nav/buttons. Body text defaults to Atkinson Hyperlegible.
 - **Styling:** Tailwind v4 + daisyUI v5. The theme (`emju` / `emju-dark`) is defined in
   `src/styles.css`. Prefer daisyUI semantic colors (`primary`, `base-100`, `neutral`, …).
+- **Feature flags** come from Cloudflare Flagship through `getFlags()` in
+  `src/server/flags.ts`, loaded once by the root route; components read them with
+  `useLoaderData({ from: '__root__' })`. Add a flag to `src/lib/flags.ts` with its default, which
+  is what tests and local dev get. Never call the `FLAGS` binding from a component.
 - **Server-only code** goes under `src/server/`. Read env via `getEnv()` (which wraps
   `cloudflare:workers`), never `process.env` at module scope. Keep DB / secrets inside
   server functions, never in loaders or components.
@@ -47,7 +51,12 @@ just `/<name>`.
 ## Demos
 
 `/demos` runs EMJU's own apps in a frame. The apps are built here from their public
-repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
+repositories at a pinned commit. [`demos/README.md`](demos/README.md) explains how it fits
+together and how to add a demo.
+
+- The `demos-page` flag (Flagship, see the README's "Feature flags") shows or hides the Demos
+  links in the header and footer; `/demos` itself is always served. It must default to on, or
+  be removed, once the page has launched.
 
 - `demos/kit/` is the `@emju/demo-kit` workspace package: the CLI (`pnpm demos build`), the
   runtime inside each frame (`/frame`), and the page's side of it (`/host`).
@@ -63,8 +72,8 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
   HTML documents with our boot script placed first (`page`, e.g. the harness dashboard).
   Recorded content is made by `pnpm demos record <app>` and committed in the demo folder.
 - A demo can show several members' `screens` side by side, with a `room` document the page keeps
-  open behind them (Pomoduo), and `variants` of its frame with a looser policy that a click
-  switches to (Pomoduo's YouTube). `pass` lets named URL prefixes through to the network;
+  open behind them (Pomoduo), and `variants` of its frame with a looser policy that the first
+  screen opens with (Pomoduo's YouTube). `pass` lets named URL prefixes through to the network;
   `quiet` refuses requests without the "needs the real app" notice.
 - Each demo has two pins: `published`, the commit the site serves, and `proposed`, one waiting on
   approval. `pnpm demos propose <id> [commit]` sets `proposed` (upstream's latest by default; a
@@ -106,3 +115,5 @@ repositories at a pinned commit; `demos/PLAN.md` has the decisions behind it.
 - `src/routeTree.gen.ts` is generated. `pnpm dev` rewrites it on the fly; after moving or
   renaming route files outside a dev server, run `pnpm generate-routes` and commit the
   result. It also rewrites the `createFileRoute('…')` id in the moved file.
+- `pnpm demos` runs `demos/kit/src/cli.ts` with plain `node`, which needs Node 22.18 or later
+  to strip the types. `.node-version` pins Workers Builds to 24.

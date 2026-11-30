@@ -1,6 +1,6 @@
 import { fit, frameSandbox, frameUrl, listen, send } from '@emju/demo-kit/host'
 import type { FrameMessage } from '@emju/demo-kit/messages'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 
 import { demosPage } from '#/content/demos'
 
@@ -14,6 +14,8 @@ type Demo = {
 type Props = {
 	demo: Demo
 	name: string
+	/** Shown greyed out while the app starts, and as it is if the app never says it is ready. */
+	fallback: ReactNode
 	/** What each screen is called, when there are several. */
 	screenLabels?: string[]
 	path?: string
@@ -23,7 +25,11 @@ type Props = {
 	variant?: string
 	onLocation: (href: string) => void
 	onBlocked: (what: string) => void
+	onStalled: (stalled: boolean) => void
 }
+
+/** How long a frame has to say it is ready before the window gives up and shows the fallback. */
+const stallMs = 12_000
 
 /**
  * The app, running in frames of its own build: one screen, or several members' screens side by
@@ -34,12 +40,14 @@ type Props = {
 export function LiveDemo({
 	demo,
 	name,
+	fallback,
 	screenLabels,
 	path,
 	visit,
 	variant,
 	onLocation,
 	onBlocked,
+	onStalled,
 }: Props) {
 	const screens = demo.screens ?? [{}]
 	const frames = useRef<(HTMLIFrameElement | null)[]>([])
@@ -50,6 +58,21 @@ export function LiveDemo({
 	const [ready, setReady] = useState<boolean[]>(() => screens.map(() => false))
 	const allReady = ready.every(Boolean)
 	const shown = useRef(`${visit}:${path}`)
+	const [stalled, setStalled] = useState(false)
+	const stall = useEffectEvent(onStalled)
+
+	useEffect(() => {
+		if (allReady) {
+			setStalled(false)
+			stall(false)
+			return
+		}
+		const timer = setTimeout(() => {
+			setStalled(true)
+			stall(true)
+		}, stallMs)
+		return () => clearTimeout(timer)
+	}, [allReady])
 
 	useEffect(() => {
 		if (!demo.room) return
@@ -121,12 +144,24 @@ export function LiveDemo({
 					/>
 				))}
 			{!allReady && (
-				<p
-					data-testid="demo-loading"
-					className="font-ui text-base-content/60 bg-base-200 absolute inset-0 flex items-center justify-center text-sm"
-				>
-					{demosPage.loading} {name}…
-				</p>
+				<div className="bg-base-100 absolute inset-0 flex flex-col overflow-auto">
+					<div
+						aria-hidden={!stalled}
+						className={`flex flex-1 flex-col *:flex-1 ${stalled ? '' : 'opacity-40 grayscale'}`}
+					>
+						{fallback}
+					</div>
+					{!stalled && (
+						<p
+							data-testid="demo-loading"
+							className="pointer-events-none absolute inset-0 m-0 flex items-center justify-center"
+						>
+							<span className="font-ui bg-base-100 text-base-content rounded-full px-4 py-2 text-sm shadow">
+								{demosPage.loading} {name}…
+							</span>
+						</p>
+					)}
+				</div>
 			)}
 		</div>
 	)

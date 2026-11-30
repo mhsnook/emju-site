@@ -188,8 +188,13 @@ channel.addEventListener('message', (e: MessageEvent<Said>) => {
 	const said = e.data
 	if (said.t === 'hello') snapshot(said.from)
 	else if (said.t === 'req') {
-		const { status, body } = handle(said.method, said.path, said.body)
-		say({ t: 'res', id: said.id, to: said.from, status, body })
+		let reply: { status: number; body: unknown }
+		try {
+			reply = handle(said.method, said.path, said.body)
+		} catch (error) {
+			reply = ok(500, { error: error instanceof Error ? error.message : String(error) })
+		}
+		say({ t: 'res', id: said.id, to: said.from, ...reply })
 	}
 })
 

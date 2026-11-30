@@ -5,6 +5,12 @@ import { unwrap, wrap, type FrameMessage, type HostMessage } from '../messages.t
 
 export type { FrameMessage, HostMessage }
 
+/**
+ * `allow-same-origin` with `allow-scripts` means code in a frame can reach `parent` (its DOM,
+ * cookies and `fetch`). The sandbox and policy keep honest app code in bounds; they are not a
+ * wall against hostile script. Run only code built from pinned commits, plus the hosts a
+ * variant allows.
+ */
 export const frameSandbox =
 	'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'
 

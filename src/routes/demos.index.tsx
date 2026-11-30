@@ -1,4 +1,3 @@
-import { frameUrl } from '@emju/demo-kit/host'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { useEffect, useEffectEvent } from 'react'
@@ -6,8 +5,6 @@ import { useEffect, useEffectEvent } from 'react'
 import { DemoWindow } from '#/components/demos/demo-window'
 import { markColour } from '#/components/demos/marks'
 import { demoCopy, demosPage, type DemoCopy } from '#/content/demos'
-
-import { demos } from '../../demos/index.ts'
 
 type Search = { demo?: DemoCopy['id']; view?: number }
 
@@ -37,7 +34,6 @@ function Demos() {
 	const view = Math.min(search.view ?? current.start ?? 1, current.views.length)
 	const pick = (id: DemoCopy['id']) =>
 		navigate({ search: { demo: id }, resetScroll: false, replace: true })
-	const live = current.id in demos
 	// A link that names an app opens the page scrolled to it.
 	const land = useEffectEvent(() => {
 		if (search.demo) reveal()
@@ -162,18 +158,6 @@ function Demos() {
 								<ExternalLink className="size-3.5" />
 							</a>
 						))}
-						{live && (
-							<a
-								href={frameUrl(current.id, { path: current.views[view - 1]?.path })}
-								target="_blank"
-								rel="noreferrer"
-								data-testid="demo-open-frame"
-								className="btn btn-ghost"
-							>
-								{demosPage.openFrame}
-								<ExternalLink className="size-3.5" />
-							</a>
-						)}
 					</div>
 				</div>
 			</section>

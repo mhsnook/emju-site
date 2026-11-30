@@ -10,6 +10,8 @@ import type { Said } from './channel.ts'
 import { channel, screenId } from './party-db-client.ts'
 
 const SESSION = 'demo'
+/** The room is in the same tab, so a request it has not answered by now never will be. */
+const ROOM_TIMEOUT_MS = 5000
 const waiting = new Map<string, (response: Response) => void>()
 
 channel.addEventListener('message', (e: MessageEvent<Said>) => {
@@ -30,7 +32,13 @@ frame.answer(async (request) => {
 	if (!path.startsWith('/parties/session/')) return undefined
 	const id = crypto.randomUUID()
 	const body = request.method === 'GET' ? null : await request.json().catch(() => null)
-	const answered = new Promise<Response>((done) => waiting.set(id, done))
+	const answered = new Promise<Response>((done) => {
+		waiting.set(id, done)
+		setTimeout(() => {
+			if (!waiting.delete(id)) return
+			done(Response.json({ error: 'The session did not answer' }, { status: 504 }))
+		}, ROOM_TIMEOUT_MS)
+	})
 	channel.postMessage({
 		t: 'req',
 		id,

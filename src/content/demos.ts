@@ -27,8 +27,8 @@ export type DemoCopy = {
 	start?: number
 	/** What each screen is called, for an app shown as several members' screens. */
 	screens?: string[]
-	/** A version of the app a visitor turns on by clicking, e.g. one that loads a video host. */
-	variant?: { name: string; label: string; on: string }
+	/** The frame document the first screen opens instead of the default, e.g. one that allows a video host. */
+	variant?: { name: string; on: string }
 	ways: { label: string; text: string }[]
 	links: { label: string; href: string }[]
 }
@@ -46,7 +46,6 @@ export const demosPage = {
 	shows: 'What it shows',
 	about: 'About',
 	talk: 'Talk to us about',
-	openFrame: 'Open the demo in its own tab',
 } as const
 
 export const demoCopy: DemoCopy[] = [
@@ -230,7 +229,6 @@ export const demoCopy: DemoCopy[] = [
 		screens: ['Sam’s screen', 'Esha’s screen'],
 		variant: {
 			name: 'youtube',
-			label: 'Play the music (loads YouTube)',
 			on: 'Music from YouTube, on Sam’s screen',
 		},
 		line: 'A pomodoro timer for working alongside friends, with one shared clock and a dance break.',
