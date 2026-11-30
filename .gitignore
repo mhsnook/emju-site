@@ -19,3 +19,7 @@ worker-configuration.d.ts
 # scenetest run reports
 scenetest/.reports
 scenetest-reports
+
+# Demo checkouts, and the demo builds made from them (`pnpm demos build`).
+demos/.cache
+public/demo

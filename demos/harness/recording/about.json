@@ -1,0 +1,5 @@
+{
+	"commit": "33edfb8c011d242a344040c04e39b5f0ebe46455",
+	"recordedAt": "2026-11-28T09:28:35.159Z",
+	"stages": ["profile", "dev-failing", "production-failing", "good-enough"]
+}

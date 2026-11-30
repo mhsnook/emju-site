@@ -1,0 +1,2328 @@
+{
+	"plan": {
+		"phase": "profile",
+		"priority": ["/event/:city/:id", "/", "/:country/:city", "/old-events"],
+		"readiness": { "score": 0, "byTarget": { "port-dev": 0, "port": 0 }, "track": "production" },
+		"phases": [
+			{
+				"id": "survey",
+				"title": "Find the routes and regions that matter",
+				"done": true,
+				"checks": [
+					{ "ok": true, "text": "15 traffic rows imported" },
+					{ "ok": true, "text": "regions: weur 86%, nam 14%" }
+				],
+				"next": [
+					"write or enable a source in harness/sources/ (rename a _starter), or export analytics to CSV",
+					"hch survey [--csv top-pages.csv] --regions"
+				]
+			},
+			{
+				"id": "inventory",
+				"title": "List every route, and how readers reach the important ones",
+				"done": true,
+				"checks": [
+					{ "ok": true, "text": "8 routes in the inventory" },
+					{ "ok": true, "text": "1% of views go to paths no route matches" },
+					{ "ok": true, "text": "every priority route has a sample" }
+				],
+				"next": [
+					"hch discover [--sitemap] [--next .next] [--traffic]",
+					"hch route add <pattern> --sample <path>; hch case add <route> <id> --probe <probe> --condition k=v"
+				]
+			},
+			{
+				"id": "profile",
+				"title": "Benchmark the current site on every track: current-dev, current",
+				"done": false,
+				"checks": [
+					{ "ok": true, "text": "every priority route measured on current-dev and current" },
+					{ "ok": true, "text": "every region with 10% of readers has a vantage" },
+					{ "ok": false, "text": "8 priority cases unlocked" },
+					{ "ok": true, "text": "1 findings recorded about the stack" }
+				],
+				"next": [
+					"hch run --target current-dev --target current",
+					"hch lock --from current",
+					"hch note \"<what you learned about how this stack caches, renders or counts>\" --route <route>"
+				]
+			},
+			{
+				"id": "parity:dev",
+				"title": "dev: bring port-dev up to current-dev",
+				"done": false,
+				"checks": [
+					{ "ok": false, "text": "port-dev not measured yet" },
+					{ "ok": false, "text": "priority routes not compared with current-dev yet" }
+				],
+				"next": [
+					"hch run --target current-dev --target port-dev",
+					"hch status --target port-dev",
+					"hch show <route>"
+				]
+			},
+			{
+				"id": "parity:production",
+				"title": "production: bring port up to current",
+				"done": false,
+				"checks": [
+					{ "ok": false, "text": "port not measured yet" },
+					{ "ok": false, "text": "priority routes not compared with current yet" }
+				],
+				"next": [
+					"hch run --target current --target port",
+					"hch status --target port",
+					"hch show <route>"
+				]
+			},
+			{
+				"id": "improve",
+				"title": "Experiment on the routes that are slower than they should be",
+				"done": false,
+				"checks": [
+					{ "ok": true, "text": "no undecided experiments" },
+					{ "ok": true, "text": "no warnings on the port's priority routes" },
+					{ "ok": true, "text": "0 kept, 0 discarded" }
+				],
+				"next": [
+					"hch experiment start \"<theory>\" --route <route>",
+					"hch experiment measure <id>",
+					"hch experiment decide <id> keep|discard --why \"…\""
+				]
+			},
+			{
+				"id": "launch",
+				"title": "Switch over: production",
+				"done": false,
+				"checks": [
+					{ "ok": false, "text": "port: 0% of priority traffic, weighted by region, passes" }
+				],
+				"next": ["hch status --gate"]
+			}
+		]
+	},
+	"ledger": {
+		"version": 2,
+		"experiments": [],
+		"findings": [
+			{
+				"at": "2026-11-28T09:24:34.789Z",
+				"id": "2026-11-28-the-current-site-caches-event-pages-at-t",
+				"routes": ["/event/:city/:id"],
+				"tags": ["cache"],
+				"text": "The current site caches event pages at the edge after the first request (x-vercel-cache: HIT); a cold render takes about 70ms"
+			}
+		]
+	},
+	"vantages": [
+		{ "name": "local", "region": "weur", "regionName": "western Europe", "remote": false },
+		{ "name": "nam", "region": "nam", "regionName": "North America", "remote": true }
+	],
+	"project": {
+		"root": "/tmp/harness-demo-kTc2N3",
+		"baseline": "current",
+		"targets": [
+			{
+				"name": "current",
+				"url": "http://127.0.0.1:41067",
+				"ratchet": true,
+				"reference": "current"
+			},
+			{
+				"name": "current-dev",
+				"url": "http://127.0.0.1:34299",
+				"ratchet": true,
+				"reference": "current-dev"
+			},
+			{
+				"name": "port-dev",
+				"url": "http://127.0.0.1:41683",
+				"ratchet": true,
+				"reference": "current-dev"
+			},
+			{
+				"name": "port",
+				"url": "http://127.0.0.1:39513",
+				"ratchet": true,
+				"reference": "current"
+			}
+		],
+		"tracks": [
+			{ "name": "dev", "baseline": "current-dev", "port": "port-dev" },
+			{ "name": "production", "baseline": "current", "port": "port" }
+		]
+	},
+	"status": [
+		{
+			"target": "current",
+			"vantage": "local",
+			"evaluation": {
+				"vantage": "local",
+				"routes": [
+					{
+						"route": "/event/:city/:id",
+						"weight": 5500,
+						"state": "pass",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/event/:city/:id#click-in",
+								"route": "/event/:city/:id",
+								"caseId": "click-in",
+								"probe": "navigate",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "navMs",
+									"actual": {
+										"n": 15,
+										"min": 45,
+										"p25": 52.5,
+										"median": 55,
+										"p75": 58,
+										"max": 69
+									},
+									"baseline": {
+										"n": 15,
+										"min": 209,
+										"p25": 220.5,
+										"median": 223,
+										"p75": 231,
+										"max": 239
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							},
+							{
+								"key": "/event/:city/:id#cold",
+								"route": "/event/:city/:id",
+								"caseId": "cold",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 14,
+										"min": 64.6,
+										"p25": 69.6,
+										"median": 71.9,
+										"p75": 75.2,
+										"max": 79.1
+									},
+									"baseline": {
+										"n": 15,
+										"min": 164.1,
+										"p25": 169.6,
+										"median": 172.5,
+										"p75": 181.4,
+										"max": 192
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							},
+							{
+								"key": "/event/:city/:id#default",
+								"route": "/event/:city/:id",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 12.7,
+										"p25": 13.5,
+										"median": 14.2,
+										"p75": 14.8,
+										"max": 15.8
+									},
+									"baseline": {
+										"n": 12,
+										"min": 168.4,
+										"p25": 178,
+										"median": 184.5,
+										"p75": 190.1,
+										"max": 192.3
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							},
+							{
+								"key": "/event/:city/:id#spanish",
+								"route": "/event/:city/:id",
+								"caseId": "spanish",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 0.4,
+										"p25": 0.6,
+										"median": 1.5,
+										"p75": 1.8,
+										"max": 3.8
+									},
+									"baseline": {
+										"n": 12,
+										"min": 0.5,
+										"p25": 0.8,
+										"median": 1.1,
+										"p75": 1.6,
+										"max": 3.5
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "noise"
+								}
+							}
+						]
+					},
+					{
+						"route": "/",
+						"weight": 5100,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/#default",
+								"route": "/",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 12.9,
+										"p25": 13.3,
+										"median": 13.6,
+										"p75": 13.9,
+										"max": 14.5
+									},
+									"baseline": {
+										"n": 4,
+										"min": 118.9,
+										"p25": 124.3,
+										"median": 131.6,
+										"p75": 137.5,
+										"max": 138.7
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							},
+							{
+								"key": "/#first-load",
+								"route": "/",
+								"caseId": "first-load",
+								"probe": "page",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "lcp",
+									"actual": {
+										"n": 5,
+										"min": 36,
+										"p25": 44,
+										"median": 44,
+										"p75": 44,
+										"max": 44
+									},
+									"baseline": {
+										"n": 5,
+										"min": 152,
+										"p25": 152,
+										"median": 164,
+										"p75": 164,
+										"max": 180
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							}
+						]
+					},
+					{
+						"route": "/:country/:city",
+						"weight": 2250,
+						"state": "pass",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/:country/:city#default",
+								"route": "/:country/:city",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 12.2,
+										"p25": 12.7,
+										"median": 13.9,
+										"p75": 14.5,
+										"max": 17.4
+									},
+									"baseline": {
+										"n": 12,
+										"min": 185.3,
+										"p25": 191.9,
+										"median": 195.4,
+										"p75": 215.7,
+										"max": 222
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							}
+						]
+					},
+					{
+						"route": "/about",
+						"weight": 500,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/about#default",
+								"route": "/about",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 14.8,
+										"p25": 15,
+										"median": 15.4,
+										"p75": 18.2,
+										"max": 25.5
+									},
+									"baseline": {
+										"n": 4,
+										"min": 83.6,
+										"p25": 86.9,
+										"median": 88.6,
+										"p75": 90.6,
+										"max": 94.6
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							},
+							{
+								"key": "/about#refresh",
+								"route": "/about",
+								"caseId": "refresh",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 5,
+										"min": 0.6,
+										"p25": 0.7,
+										"median": 0.7,
+										"p75": 0.9,
+										"max": 1.1
+									},
+									"baseline": {
+										"n": 5,
+										"min": 85.8,
+										"p25": 89.9,
+										"median": 96.4,
+										"p75": 98.1,
+										"max": 98.3
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							}
+						]
+					},
+					{
+						"route": "/blog/:slug",
+						"weight": 260,
+						"state": "pass",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/blog/:slug#default",
+								"route": "/blog/:slug",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 12,
+										"p25": 12.4,
+										"median": 13.8,
+										"p75": 14.3,
+										"max": 16
+									},
+									"baseline": {
+										"n": 12,
+										"min": 205.3,
+										"p25": 220.8,
+										"median": 227.6,
+										"p75": 242.6,
+										"max": 468.3
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							}
+						]
+					},
+					{
+						"route": "/blog",
+						"weight": 200,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/blog#default",
+								"route": "/blog",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 12,
+										"p25": 12.7,
+										"median": 13.2,
+										"p75": 13.6,
+										"max": 13.8
+									},
+									"baseline": {
+										"n": 4,
+										"min": 94.4,
+										"p25": 100.4,
+										"median": 103.8,
+										"p75": 106.2,
+										"max": 109.3
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "better"
+								}
+							}
+						]
+					},
+					{
+						"route": "/old-events",
+						"weight": 60,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/old-events#default",
+								"route": "/old-events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 0.6,
+										"p25": 0.9,
+										"median": 1,
+										"p75": 1,
+										"max": 1
+									},
+									"baseline": {
+										"n": 4,
+										"min": 0.6,
+										"p25": 0.6,
+										"median": 0.6,
+										"p75": 0.9,
+										"max": 1.6
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "noise"
+								}
+							}
+						]
+					},
+					{
+						"route": "/api/events",
+						"weight": 1,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/api/events#default",
+								"route": "/api/events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 20.2,
+										"p25": 21.1,
+										"median": 23,
+										"p75": 134.7,
+										"max": 465.3
+									},
+									"baseline": {
+										"n": 4,
+										"min": 113.5,
+										"p25": 125.7,
+										"median": 130.3,
+										"p75": 130.9,
+										"max": 131.4
+									},
+									"against": "current-dev",
+									"paired": true,
+									"call": "noise"
+								}
+							}
+						]
+					}
+				],
+				"counts": { "pass": 8, "warn": 0, "fail": 0, "unknown": 0 },
+				"unusedAllowances": [],
+				"usedAllowances": []
+			}
+		},
+		{
+			"target": "current-dev",
+			"vantage": "local",
+			"evaluation": {
+				"vantage": "local",
+				"routes": [
+					{
+						"route": "/event/:city/:id",
+						"weight": 5500,
+						"state": "pass",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/event/:city/:id#click-in",
+								"route": "/event/:city/:id",
+								"caseId": "click-in",
+								"probe": "navigate",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "navMs",
+									"actual": {
+										"n": 15,
+										"min": 209,
+										"p25": 220.5,
+										"median": 223,
+										"p75": 231,
+										"max": 239
+									},
+									"baseline": {
+										"n": 15,
+										"min": 45,
+										"p25": 52.5,
+										"median": 55,
+										"p75": 58,
+										"max": 69
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							},
+							{
+								"key": "/event/:city/:id#cold",
+								"route": "/event/:city/:id",
+								"caseId": "cold",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 15,
+										"min": 164.1,
+										"p25": 169.6,
+										"median": 172.5,
+										"p75": 181.4,
+										"max": 192
+									},
+									"baseline": {
+										"n": 14,
+										"min": 64.6,
+										"p25": 69.6,
+										"median": 71.9,
+										"p75": 75.2,
+										"max": 79.1
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							},
+							{
+								"key": "/event/:city/:id#default",
+								"route": "/event/:city/:id",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 168.4,
+										"p25": 178,
+										"median": 184.5,
+										"p75": 190.1,
+										"max": 192.3
+									},
+									"baseline": {
+										"n": 12,
+										"min": 12.7,
+										"p25": 13.5,
+										"median": 14.2,
+										"p75": 14.8,
+										"max": 15.8
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							},
+							{
+								"key": "/event/:city/:id#spanish",
+								"route": "/event/:city/:id",
+								"caseId": "spanish",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 0.5,
+										"p25": 0.8,
+										"median": 1.1,
+										"p75": 1.6,
+										"max": 3.5
+									},
+									"baseline": {
+										"n": 12,
+										"min": 0.4,
+										"p25": 0.6,
+										"median": 1.5,
+										"p75": 1.8,
+										"max": 3.8
+									},
+									"against": "current",
+									"paired": true,
+									"call": "noise"
+								}
+							}
+						]
+					},
+					{
+						"route": "/",
+						"weight": 5100,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/#default",
+								"route": "/",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 118.9,
+										"p25": 124.3,
+										"median": 131.6,
+										"p75": 137.5,
+										"max": 138.7
+									},
+									"baseline": {
+										"n": 4,
+										"min": 12.9,
+										"p25": 13.3,
+										"median": 13.6,
+										"p75": 13.9,
+										"max": 14.5
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							},
+							{
+								"key": "/#first-load",
+								"route": "/",
+								"caseId": "first-load",
+								"probe": "page",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "lcp",
+									"actual": {
+										"n": 5,
+										"min": 152,
+										"p25": 152,
+										"median": 164,
+										"p75": 164,
+										"max": 180
+									},
+									"baseline": {
+										"n": 5,
+										"min": 36,
+										"p25": 44,
+										"median": 44,
+										"p75": 44,
+										"max": 44
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							}
+						]
+					},
+					{
+						"route": "/:country/:city",
+						"weight": 2250,
+						"state": "pass",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/:country/:city#default",
+								"route": "/:country/:city",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 185.3,
+										"p25": 191.9,
+										"median": 195.4,
+										"p75": 215.7,
+										"max": 222
+									},
+									"baseline": {
+										"n": 12,
+										"min": 12.2,
+										"p25": 12.7,
+										"median": 13.9,
+										"p75": 14.5,
+										"max": 17.4
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							}
+						]
+					},
+					{
+						"route": "/about",
+						"weight": 500,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/about#default",
+								"route": "/about",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 83.6,
+										"p25": 86.9,
+										"median": 88.6,
+										"p75": 90.6,
+										"max": 94.6
+									},
+									"baseline": {
+										"n": 4,
+										"min": 14.8,
+										"p25": 15,
+										"median": 15.4,
+										"p75": 18.2,
+										"max": 25.5
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							},
+							{
+								"key": "/about#refresh",
+								"route": "/about",
+								"caseId": "refresh",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 5,
+										"min": 85.8,
+										"p25": 89.9,
+										"median": 96.4,
+										"p75": 98.1,
+										"max": 98.3
+									},
+									"baseline": {
+										"n": 5,
+										"min": 0.6,
+										"p25": 0.7,
+										"median": 0.7,
+										"p75": 0.9,
+										"max": 1.1
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							}
+						]
+					},
+					{
+						"route": "/blog/:slug",
+						"weight": 260,
+						"state": "pass",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/blog/:slug#default",
+								"route": "/blog/:slug",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 205.3,
+										"p25": 220.8,
+										"median": 227.6,
+										"p75": 242.6,
+										"max": 468.3
+									},
+									"baseline": {
+										"n": 12,
+										"min": 12,
+										"p25": 12.4,
+										"median": 13.8,
+										"p75": 14.3,
+										"max": 16
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							}
+						]
+					},
+					{
+						"route": "/blog",
+						"weight": 200,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/blog#default",
+								"route": "/blog",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 94.4,
+										"p25": 100.4,
+										"median": 103.8,
+										"p75": 106.2,
+										"max": 109.3
+									},
+									"baseline": {
+										"n": 4,
+										"min": 12,
+										"p25": 12.7,
+										"median": 13.2,
+										"p75": 13.6,
+										"max": 13.8
+									},
+									"against": "current",
+									"paired": true,
+									"call": "worse"
+								}
+							}
+						]
+					},
+					{
+						"route": "/old-events",
+						"weight": 60,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/old-events#default",
+								"route": "/old-events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 0.6,
+										"p25": 0.6,
+										"median": 0.6,
+										"p75": 0.9,
+										"max": 1.6
+									},
+									"baseline": {
+										"n": 4,
+										"min": 0.6,
+										"p25": 0.9,
+										"median": 1,
+										"p75": 1,
+										"max": 1
+									},
+									"against": "current",
+									"paired": true,
+									"call": "noise"
+								}
+							}
+						]
+					},
+					{
+						"route": "/api/events",
+						"weight": 1,
+						"state": "pass",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/api/events#default",
+								"route": "/api/events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "self",
+								"observed": true,
+								"state": "pass",
+								"contract": { "state": "pass", "diffs": [] },
+								"perf": {
+									"state": "pass",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 113.5,
+										"p25": 125.7,
+										"median": 130.3,
+										"p75": 130.9,
+										"max": 131.4
+									},
+									"baseline": {
+										"n": 4,
+										"min": 20.2,
+										"p25": 21.1,
+										"median": 23,
+										"p75": 134.7,
+										"max": 465.3
+									},
+									"against": "current",
+									"paired": true,
+									"call": "noise"
+								}
+							}
+						]
+					}
+				],
+				"counts": { "pass": 8, "warn": 0, "fail": 0, "unknown": 0 },
+				"unusedAllowances": [],
+				"usedAllowances": []
+			}
+		},
+		{
+			"target": "port-dev",
+			"vantage": "local",
+			"evaluation": {
+				"vantage": "local",
+				"routes": [
+					{
+						"route": "/event/:city/:id",
+						"weight": 5500,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/event/:city/:id#click-in",
+								"route": "/event/:city/:id",
+								"caseId": "click-in",
+								"probe": "navigate",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "navMs" }
+							},
+							{
+								"key": "/event/:city/:id#cold",
+								"route": "/event/:city/:id",
+								"caseId": "cold",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/event/:city/:id#default",
+								"route": "/event/:city/:id",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/event/:city/:id#spanish",
+								"route": "/event/:city/:id",
+								"caseId": "spanish",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/",
+						"weight": 5100,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/#default",
+								"route": "/",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/#first-load",
+								"route": "/",
+								"caseId": "first-load",
+								"probe": "page",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "lcp" }
+							}
+						]
+					},
+					{
+						"route": "/:country/:city",
+						"weight": 2250,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/:country/:city#default",
+								"route": "/:country/:city",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/about",
+						"weight": 500,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/about#default",
+								"route": "/about",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/about#refresh",
+								"route": "/about",
+								"caseId": "refresh",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/blog/:slug",
+						"weight": 260,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/blog/:slug#default",
+								"route": "/blog/:slug",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/blog",
+						"weight": 200,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/blog#default",
+								"route": "/blog",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/old-events",
+						"weight": 60,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/old-events#default",
+								"route": "/old-events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/api/events",
+						"weight": 1,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/api/events#default",
+								"route": "/api/events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					}
+				],
+				"counts": { "pass": 0, "warn": 0, "fail": 0, "unknown": 8 },
+				"unusedAllowances": [],
+				"usedAllowances": []
+			}
+		},
+		{
+			"target": "port",
+			"vantage": "local",
+			"evaluation": {
+				"vantage": "local",
+				"routes": [
+					{
+						"route": "/event/:city/:id",
+						"weight": 5500,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/event/:city/:id#click-in",
+								"route": "/event/:city/:id",
+								"caseId": "click-in",
+								"probe": "navigate",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "navMs" }
+							},
+							{
+								"key": "/event/:city/:id#cold",
+								"route": "/event/:city/:id",
+								"caseId": "cold",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/event/:city/:id#default",
+								"route": "/event/:city/:id",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/event/:city/:id#spanish",
+								"route": "/event/:city/:id",
+								"caseId": "spanish",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/",
+						"weight": 5100,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/#default",
+								"route": "/",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/#first-load",
+								"route": "/",
+								"caseId": "first-load",
+								"probe": "page",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "lcp" }
+							}
+						]
+					},
+					{
+						"route": "/:country/:city",
+						"weight": 2250,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/:country/:city#default",
+								"route": "/:country/:city",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/about",
+						"weight": 500,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/about#default",
+								"route": "/about",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/about#refresh",
+								"route": "/about",
+								"caseId": "refresh",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/blog/:slug",
+						"weight": 260,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/blog/:slug#default",
+								"route": "/blog/:slug",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/blog",
+						"weight": 200,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/blog#default",
+								"route": "/blog",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/old-events",
+						"weight": 60,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/old-events#default",
+								"route": "/old-events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/api/events",
+						"weight": 1,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/api/events#default",
+								"route": "/api/events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "local",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					}
+				],
+				"counts": { "pass": 0, "warn": 0, "fail": 0, "unknown": 8 },
+				"unusedAllowances": ["edge-cache-control"],
+				"usedAllowances": []
+			}
+		},
+		{
+			"target": "current",
+			"vantage": "nam",
+			"evaluation": {
+				"vantage": "nam",
+				"routes": [
+					{
+						"route": "/event/:city/:id",
+						"weight": 5500,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/event/:city/:id#click-in",
+								"route": "/event/:city/:id",
+								"caseId": "click-in",
+								"probe": "navigate",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "navMs",
+									"actual": {
+										"n": 15,
+										"min": 47,
+										"p25": 51.5,
+										"median": 62,
+										"p75": 65,
+										"max": 100
+									}
+								}
+							},
+							{
+								"key": "/event/:city/:id#cold",
+								"route": "/event/:city/:id",
+								"caseId": "cold",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 64.2,
+										"p25": 68.5,
+										"median": 70.2,
+										"p75": 73.5,
+										"max": 76.2
+									}
+								}
+							},
+							{
+								"key": "/event/:city/:id#default",
+								"route": "/event/:city/:id",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 11.5,
+										"p25": 11.9,
+										"median": 12.3,
+										"p75": 13.6,
+										"max": 73
+									}
+								}
+							},
+							{
+								"key": "/event/:city/:id#spanish",
+								"route": "/event/:city/:id",
+								"caseId": "spanish",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 0.5,
+										"p25": 0.6,
+										"median": 0.7,
+										"p75": 0.8,
+										"max": 1
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/",
+						"weight": 5100,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/#default",
+								"route": "/",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 12,
+										"p25": 12.8,
+										"median": 13.6,
+										"p75": 14.7,
+										"max": 16.3
+									}
+								}
+							},
+							{
+								"key": "/#first-load",
+								"route": "/",
+								"caseId": "first-load",
+								"probe": "page",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "lcp",
+									"actual": {
+										"n": 5,
+										"min": 36,
+										"p25": 40,
+										"median": 56,
+										"p75": 56,
+										"max": 72
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/:country/:city",
+						"weight": 2250,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/:country/:city#default",
+								"route": "/:country/:city",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 11.2,
+										"p25": 12.3,
+										"median": 12.9,
+										"p75": 14,
+										"max": 14.4
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/about",
+						"weight": 500,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/about#default",
+								"route": "/about",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 15.1,
+										"p25": 16.8,
+										"median": 17.4,
+										"p75": 17.5,
+										"max": 17.6
+									}
+								}
+							},
+							{
+								"key": "/about#refresh",
+								"route": "/about",
+								"caseId": "refresh",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 5,
+										"min": 0.6,
+										"p25": 0.6,
+										"median": 0.8,
+										"p75": 0.9,
+										"max": 3.4
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/blog/:slug",
+						"weight": 260,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/blog/:slug#default",
+								"route": "/blog/:slug",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 12,
+										"min": 11,
+										"p25": 11.9,
+										"median": 12.9,
+										"p75": 13.7,
+										"max": 16.3
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/blog",
+						"weight": 200,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/blog#default",
+								"route": "/blog",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 12.3,
+										"p25": 12.4,
+										"median": 12.7,
+										"p75": 14,
+										"max": 16.9
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/old-events",
+						"weight": 60,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/old-events#default",
+								"route": "/old-events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 0.3,
+										"p25": 0.4,
+										"median": 0.4,
+										"p75": 0.4,
+										"max": 0.5
+									}
+								}
+							}
+						]
+					},
+					{
+						"route": "/api/events",
+						"weight": 1,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/api/events#default",
+								"route": "/api/events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": true,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": {
+									"state": "unknown",
+									"metric": "ttfb",
+									"actual": {
+										"n": 4,
+										"min": 19.9,
+										"p25": 20.7,
+										"median": 21.2,
+										"p75": 21.5,
+										"max": 21.6
+									}
+								}
+							}
+						]
+					}
+				],
+				"counts": { "pass": 0, "warn": 0, "fail": 0, "unknown": 8 },
+				"unusedAllowances": [],
+				"usedAllowances": []
+			}
+		},
+		{
+			"target": "port",
+			"vantage": "nam",
+			"evaluation": {
+				"vantage": "nam",
+				"routes": [
+					{
+						"route": "/event/:city/:id",
+						"weight": 5500,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/event/:city/:id#click-in",
+								"route": "/event/:city/:id",
+								"caseId": "click-in",
+								"probe": "navigate",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "navMs" }
+							},
+							{
+								"key": "/event/:city/:id#cold",
+								"route": "/event/:city/:id",
+								"caseId": "cold",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/event/:city/:id#default",
+								"route": "/event/:city/:id",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/event/:city/:id#spanish",
+								"route": "/event/:city/:id",
+								"caseId": "spanish",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/",
+						"weight": 5100,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/#default",
+								"route": "/",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/#first-load",
+								"route": "/",
+								"caseId": "first-load",
+								"probe": "page",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "lcp" }
+							}
+						]
+					},
+					{
+						"route": "/:country/:city",
+						"weight": 2250,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/:country/:city#default",
+								"route": "/:country/:city",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/about",
+						"weight": 500,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/about#default",
+								"route": "/about",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							},
+							{
+								"key": "/about#refresh",
+								"route": "/about",
+								"caseId": "refresh",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/blog/:slug",
+						"weight": 260,
+						"state": "unknown",
+						"samples": 3,
+						"cases": [
+							{
+								"key": "/blog/:slug#default",
+								"route": "/blog/:slug",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/blog",
+						"weight": 200,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/blog#default",
+								"route": "/blog",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/old-events",
+						"weight": 60,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/old-events#default",
+								"route": "/old-events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					},
+					{
+						"route": "/api/events",
+						"weight": 1,
+						"state": "unknown",
+						"samples": 1,
+						"cases": [
+							{
+								"key": "/api/events#default",
+								"route": "/api/events",
+								"caseId": "default",
+								"probe": "http",
+								"vantage": "nam",
+								"reference": "none",
+								"observed": false,
+								"state": "unknown",
+								"contract": { "state": "unknown", "diffs": [] },
+								"perf": { "state": "unknown", "metric": "ttfb" }
+							}
+						]
+					}
+				],
+				"counts": { "pass": 0, "warn": 0, "fail": 0, "unknown": 8 },
+				"unusedAllowances": ["edge-cache-control"],
+				"usedAllowances": []
+			}
+		}
+	],
+	"prompts": {},
+	"history": {
+		"/#default": [],
+		"/#first-load": [],
+		"/about#default": [],
+		"/about#refresh": [],
+		"/blog#default": [],
+		"/old-events#default": [],
+		"/api/events#default": [],
+		"/blog/:slug#default": [],
+		"/event/:city/:id#click-in": [],
+		"/event/:city/:id#cold": [],
+		"/event/:city/:id#default": [],
+		"/event/:city/:id#spanish": [],
+		"/:country/:city#default": []
+	},
+	"runs": [
+		{
+			"id": 3,
+			"target": "current",
+			"vantage": "nam",
+			"region": "nam",
+			"label": null,
+			"url": "http://127.0.0.1:41067",
+			"startedAt": "2026-11-28T09:23:56.014Z",
+			"finishedAt": "2026-11-28T09:24:12.606Z",
+			"gitSha": null,
+			"note": null,
+			"machine": "{\"runner\":\"http://127.0.0.1:46239\"}",
+			"settings": "{\"repeats\":null,\"targets\":[\"current\",\"current-dev\"],\"probes\":{\"http\":\"16cec68c4fbb\",\"page\":\"5be740a3ae5c\",\"navigate\":\"2358c3b5314f\"}}",
+			"batch": 3
+		},
+		{
+			"id": 2,
+			"target": "current-dev",
+			"vantage": "local",
+			"region": "weur",
+			"label": null,
+			"url": "http://127.0.0.1:34299",
+			"startedAt": "2026-11-28T09:23:56.008Z",
+			"finishedAt": "2026-11-28T09:24:34.586Z",
+			"gitSha": null,
+			"note": null,
+			"machine": "{\"os\":\"linux 6.18.44-fc-v880 x64\",\"cpu\":\"Intel(R) Xeon(R) Processor @ 2.30GHz\",\"node\":\"v22.23.5\"}",
+			"settings": "{\"repeats\":null,\"targets\":[\"current\",\"current-dev\"],\"probes\":{\"http\":\"16cec68c4fbb\",\"page\":\"5be740a3ae5c\",\"navigate\":\"2358c3b5314f\"}}",
+			"batch": 1
+		},
+		{
+			"id": 1,
+			"target": "current",
+			"vantage": "local",
+			"region": "weur",
+			"label": null,
+			"url": "http://127.0.0.1:41067",
+			"startedAt": "2026-11-28T09:23:56.006Z",
+			"finishedAt": "2026-11-28T09:24:34.585Z",
+			"gitSha": null,
+			"note": null,
+			"machine": "{\"os\":\"linux 6.18.44-fc-v880 x64\",\"cpu\":\"Intel(R) Xeon(R) Processor @ 2.30GHz\",\"node\":\"v22.23.5\"}",
+			"settings": "{\"repeats\":null,\"targets\":[\"current\",\"current-dev\"],\"probes\":{\"http\":\"16cec68c4fbb\",\"page\":\"5be740a3ae5c\",\"navigate\":\"2358c3b5314f\"}}",
+			"batch": 1
+		}
+	],
+	"running": null
+}

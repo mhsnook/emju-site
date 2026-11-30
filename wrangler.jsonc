@@ -4,6 +4,9 @@
 	"compatibility_date": "2025-09-02",
 	"compatibility_flags": ["nodejs_compat"],
 	"main": "@tanstack/react-start/server-entry",
+	// The only static HTML is the demo frames, and they are served at the name they are built
+	// with. The default (auto-trailing-slash) redirects /frame.html to /frame.
+	"assets": { "html_handling": "none" },
 	// Non-secret, public configuration. Secrets (TURNSTILE_SECRET_KEY, CONTACT_NOTIFY_EMAIL) are set
 	// with `wrangler secret put`. CONTACT_FROM_EMAIL must be an address on a
 	// domain you've enabled for Email Routing.
@@ -19,6 +22,15 @@
 			"database_name": "emju-db",
 			"database_id": "10bf53e1-0ad7-464b-9034-4f4cec06f004",
 			"migrations_dir": "drizzle",
+		},
+	],
+	// Feature flags (Cloudflare Flagship), app `emju-site`. In local dev the binding reads a local
+	// flag store that starts empty, so every flag answers its code default until one is added
+	// (see README, "Feature flags").
+	"flagship": [
+		{
+			"binding": "FLAGS",
+			"app_id": "99dad3f5-1367-4c5f-88fb-82ba78461a06",
 		},
 	],
 	// Outbound email via Cloudflare Email Routing. Sends to any verified

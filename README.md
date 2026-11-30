@@ -48,6 +48,32 @@ Bindings and non-secret vars are in [`wrangler.jsonc`](wrangler.jsonc); secrets 
 | `CONTACT_NOTIFY_EMAIL`                        | secret       | Inbox that receives enquiries (a verified Email Routing destination) |
 | `CONTACT_FROM_EMAIL`                          | var          | "From" address — must be on an Email-Routing-enabled domain          |
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | var / secret | Turnstile keys (fall back to test keys)                              |
+| `FLAGS`                                       | binding      | Cloudflare Flagship, app `emju-site` (see "Feature flags")           |
+
+### Feature flags
+
+Flags live in Cloudflare Flagship, app `emju-site`. The site reads them once per page load in
+[`src/server/flags.ts`](src/server/flags.ts); each falls back to the default in
+[`src/lib/flags.ts`](src/lib/flags.ts) when the binding is absent or the flag is not set.
+
+| Flag         | Default | What it does                                                                  |
+| ------------ | ------- | ----------------------------------------------------------------------------- |
+| `demos-page` | off     | Shows the Demos link in the header and footer. `/demos` is served either way. |
+
+`demos-page` is a launch switch: once the page has launched, set its default to on in Flagship
+and in `src/lib/flags.ts`, or remove the flag and the check.
+
+The `emju_preview` cookie is passed to Flagship as the `preview` attribute, so a targeting rule
+such as `preview equals <token>` turns a flag on for whoever holds the cookie. Set it in the
+browser's dev tools; the token lives only in the Flagship rule.
+
+In local dev the binding reads a local flag store, which starts empty, so every flag answers its
+default. To try a flag on:
+
+```bash
+pnpm exec wrangler flagship flags create 99dad3f5-1367-4c5f-88fb-82ba78461a06 demos-page --local --default on
+pnpm exec wrangler flagship flags pull 99dad3f5-1367-4c5f-88fb-82ba78461a06   # or copy the real ones
+```
 
 ## Deploy
 

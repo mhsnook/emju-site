@@ -1,3 +1,5 @@
+packages:
+  - demos/kit
 allowBuilds:
   core-js-pure: true
   esbuild: true

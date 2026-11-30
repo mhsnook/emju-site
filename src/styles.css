@@ -76,6 +76,11 @@
 	--font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-serif: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-body: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+
+	/* Highlighter colours for the demos sentence and its tags. */
+	--color-mark-violet: oklch(79% 0.11 310);
+	--color-mark-teal: oklch(74% 0.08 205);
+	--color-mark-amber: oklch(80% 0.11 60);
 }
 
 * {
