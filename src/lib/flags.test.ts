@@ -31,4 +31,13 @@ describe('evaluateFlags', () => {
 	it('falls back to the default when Flagship cannot answer', async () => {
 		expect(await evaluateFlags(binding(() => new Error('down')))).toEqual(flagDefaults)
 	})
+
+	it('falls back to the default when the binding throws before it answers', async () => {
+		const broken: BooleanFlags = {
+			getBooleanValue() {
+				throw new Error('not bound')
+			},
+		}
+		expect(await evaluateFlags(broken)).toEqual(flagDefaults)
+	})
 })

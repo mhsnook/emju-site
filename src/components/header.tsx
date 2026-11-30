@@ -3,7 +3,11 @@ import { Link, useLoaderData } from '@tanstack/react-router'
 import { company } from '../content/site'
 
 export function Header() {
-	const { demosPage } = useLoaderData({ from: '__root__' })
+	const demosPage = useLoaderData({
+		from: '__root__',
+		// Undefined when the root loader failed; the shell still renders around the error page.
+		select: (flags) => flags?.demosPage ?? false,
+	})
 	return (
 		<header
 			data-testid="site-header"

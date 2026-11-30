@@ -35,10 +35,11 @@ export async function evaluateFlags(
 		(Object.keys(flagKeys) as (keyof Flags)[]).map(async (name) => {
 			const fallback = flagDefaults[name]
 			if (!flags) return [name, fallback] as const
-			const value = await flags
-				.getBooleanValue(flagKeys[name], fallback, known)
-				.catch(() => fallback)
-			return [name, value] as const
+			try {
+				return [name, await flags.getBooleanValue(flagKeys[name], fallback, known)] as const
+			} catch {
+				return [name, fallback] as const
+			}
 		})
 	)
 	return Object.fromEntries(entries) as Flags
