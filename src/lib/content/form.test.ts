@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { formFor } from './form'
+import { formFor, pruneEmpty } from './form'
 import { contentTypes } from './registry'
 
 describe('formFor', () => {
@@ -34,5 +34,23 @@ describe('formFor', () => {
 			about: { 'ui:widget': 'textarea' },
 			views: { items: { caption: { 'ui:widget': 'textarea' } } },
 		})
+	})
+})
+
+describe('pruneEmpty', () => {
+	it('drops an optional object the form left empty, so the schema accepts the document', () => {
+		const sunlo = contentTypes.demo.defaults.sunlo
+		const fromForm = { ...sunlo, variant: { name: undefined, on: undefined }, start: undefined }
+		expect(contentTypes.demo.schema.safeParse(fromForm).success).toBe(false)
+		const pruned = pruneEmpty(fromForm)
+		expect(pruned).not.toHaveProperty('variant')
+		expect(pruned).not.toHaveProperty('start')
+		expect(contentTypes.demo.schema.safeParse(pruned).success).toBe(true)
+	})
+
+	it('keeps strings, numbers, arrays and the items in them', () => {
+		expect(
+			pruneEmpty({ a: '', b: 0, c: [{}, { d: undefined }, 'x'], e: { f: { g: undefined } } })
+		).toEqual({ a: '', b: 0, c: [{}, {}, 'x'] })
 	})
 })

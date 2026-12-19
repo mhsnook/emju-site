@@ -46,3 +46,17 @@ export function resolve<S extends z.ZodType>(
 	}
 	return { data: fallback, source: 'default', issues }
 }
+
+/**
+ * The published versions to fall back on, newest first, from a document's published and archived
+ * revisions (newest first). It stops at the most recent unpublish, so a version the owner took
+ * down never comes back.
+ */
+export function sinceUnpublished(revisions: readonly { status: string; data: unknown }[]) {
+	const out: unknown[] = []
+	for (const r of revisions) {
+		if (r.status === 'archived') break
+		if (r.status === 'published') out.push(r.data)
+	}
+	return out
+}

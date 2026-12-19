@@ -48,6 +48,18 @@ describe('demo copy schema', () => {
 		expect(parsed.error?.issues.map((i) => i.path.join('.'))).toEqual(['name', 'links.0.href'])
 	})
 
+	it('takes only http and https links, in the form and on the server', () => {
+		const link = (href: string) => ({ ...sporelight, links: [{ label: 'Open', href }] })
+		expect(contentTypes.demo.schema.safeParse(link('https://sporelight.emju.in')).success).toBe(
+			true
+		)
+		for (const href of ['javascript:alert(1)', 'data:text/html,hi', 'mailto:a@b.c']) {
+			expect(contentTypes.demo.schema.safeParse(link(href)).success).toBe(false)
+		}
+		const json = z.toJSONSchema(contentTypes.demo.schema, { target: 'draft-07', io: 'input' })
+		expect(json).toHaveProperty('properties.links.items.properties.href.pattern', '^https?://')
+	})
+
 	it('needs at least one view', () => {
 		expect(contentTypes.demo.schema.safeParse({ ...sporelight, views: [] }).success).toBe(false)
 	})

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { check, resolve } from './resolve'
+import { check, resolve, sinceUnpublished } from './resolve'
 
 const schema = z.object({ name: z.string().min(1), count: z.number().optional() })
 const fallback = { name: 'from code' }
@@ -44,5 +44,27 @@ describe('check', () => {
 			{ path: ['count'], message: expect.any(String) },
 		])
 		expect(check(schema, { name: 'ok' })).toEqual([])
+	})
+})
+
+describe('sinceUnpublished', () => {
+	it('stops at the most recent unpublish', () => {
+		expect(
+			sinceUnpublished([
+				{ status: 'published', data: 'B2' },
+				{ status: 'published', data: 'B1' },
+				{ status: 'archived', data: 'A' },
+				{ status: 'published', data: 'A' },
+			])
+		).toEqual(['B2', 'B1'])
+	})
+
+	it('serves nothing earlier when the newest revision is an unpublish', () => {
+		expect(
+			sinceUnpublished([
+				{ status: 'archived', data: 'A' },
+				{ status: 'published', data: 'A' },
+			])
+		).toEqual([])
 	})
 })

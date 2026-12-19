@@ -3,7 +3,7 @@ import validator from '@rjsf/validator-ajv8'
 import { createFileRoute, Link, notFound, useRouter } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 
-import { formFor } from '#/lib/content/form'
+import { formFor, pruneEmpty } from '#/lib/content/form'
 import { contentTypes, hasSlug, isCollection } from '#/lib/content/registry'
 import type { Issue, Json } from '#/lib/content/resolve'
 import {
@@ -59,6 +59,14 @@ function Editor() {
 
 	const saved = (doc.draft?.data ?? doc.published?.data ?? fallback) as Json
 	const [data, setData] = useState<Json>(saved)
+	// Discard and Unpublish change what is stored without touching the form, so the form follows
+	// the stored version whenever it changes.
+	const stored = `${doc.draft?.updatedAt}|${doc.published?.updatedAt}`
+	const [shownFor, setShownFor] = useState(stored)
+	if (shownFor !== stored) {
+		setShownFor(stored)
+		setData(saved)
+	}
 	const [result, setResult] = useState<WriteResult>()
 	const [busy, setBusy] = useState(false)
 	const dirty = JSON.stringify(data) !== JSON.stringify(saved)
@@ -165,7 +173,7 @@ function Editor() {
 				uiSchema={form.ui}
 				formData={data}
 				validator={validator}
-				onChange={(e) => setData(e.formData as Json)}
+				onChange={(e) => setData(pruneEmpty(e.formData) as Json)}
 				onSubmit={(e) => act(() => saveDraft({ data: { ...key, data: e.formData } }))}
 				showErrorList="top"
 				noHtml5Validate

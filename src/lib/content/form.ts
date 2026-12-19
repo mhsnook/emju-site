@@ -38,3 +38,20 @@ function liftUi(schema: Node): { schema: Node; ui: UiSchema } {
 export function formFor(schema: z.ZodType) {
 	return liftUi(z.toJSONSchema(schema, { target: 'draft-07', io: 'input' }) as Node)
 }
+
+/**
+ * Drop fields the form left empty, and objects with nothing left in them. react-jsonschema-form
+ * has no control to remove an optional object, so typing in one and clearing it again would
+ * otherwise leave `{}` behind for the schema to refuse. Array items are kept, empty or not.
+ */
+export function pruneEmpty(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(pruneEmpty)
+	if (!isNode(value)) return value
+	const out: Node = {}
+	for (const [key, child] of Object.entries(value)) {
+		const pruned = pruneEmpty(child)
+		if (pruned === undefined || (isNode(pruned) && Object.keys(pruned).length === 0)) continue
+		out[key] = pruned
+	}
+	return out
+}

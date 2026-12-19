@@ -57,7 +57,12 @@ export const demoCopySchema = z.object({
 		.array(z.object({ label: text('Label'), text: long('Text') }))
 		.meta({ title: 'Ways to work with us' }),
 	links: z
-		.array(z.object({ label: text('Label'), href: z.url().meta({ title: 'Address' }) }))
+		.array(
+			z.object({
+				label: text('Label'),
+				href: z.url({ protocol: /^https?$/ }).meta({ title: 'Address', pattern: '^https?://' }),
+			})
+		)
 		.meta({ title: 'Links' }),
 })
 

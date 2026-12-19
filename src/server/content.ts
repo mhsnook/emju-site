@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 
+import { pruneEmpty } from '../lib/content/form'
 import { DRAFTS_COOKIE } from '../lib/content/preview'
 import {
 	contentTypes,
@@ -10,7 +11,14 @@ import {
 	type Collection,
 	type ContentOf,
 } from '../lib/content/registry'
-import { check, resolve, type Issue, type Json, type Resolved } from '../lib/content/resolve'
+import {
+	check,
+	resolve,
+	sinceUnpublished,
+	type Issue,
+	type Json,
+	type Resolved,
+} from '../lib/content/resolve'
 import { getAdmin, requireAdmin } from './admin'
 import { getDb } from './db'
 import type { Db } from './db'
@@ -23,18 +31,18 @@ const EARLIER_LIMIT = 20
 
 async function earlierPublished(db: Db, collection: Collection, slug: string) {
 	const rows = await db
-		.select({ data: contentRevisions.data })
+		.select({ status: contentRevisions.status, data: contentRevisions.data })
 		.from(contentRevisions)
 		.where(
 			and(
 				eq(contentRevisions.collection, collection),
 				eq(contentRevisions.slug, slug),
-				eq(contentRevisions.status, 'published')
+				inArray(contentRevisions.status, ['published', 'archived'])
 			)
 		)
 		.orderBy(desc(contentRevisions.createdAt))
 		.limit(EARLIER_LIMIT)
-	return rows.map((r) => r.data)
+	return sinceUnpublished(rows)
 }
 
 /** Each document of a collection as the site shows it: drafts first if asked, then published, then code. */
@@ -324,9 +332,10 @@ export const saveDraft = createServerFn({ method: 'POST' })
 	.validator((data: DocKey & { data: unknown }) => validKey(data) && data)
 	.handler(async ({ data: input }): Promise<WriteResult> => {
 		const admin = await requireAdmin()
-		const parsed = contentTypes[input.collection].schema.safeParse(input.data)
-		if (!parsed.success)
-			return { ok: false, issues: check(contentTypes[input.collection].schema, input.data) }
+		const schema = contentTypes[input.collection].schema
+		const data = pruneEmpty(input.data)
+		const parsed = schema.safeParse(data)
+		if (!parsed.success) return { ok: false, issues: check(schema, data) }
 		await write(input, 'draft', parsed.data, admin.email)
 		return { ok: true }
 	})
